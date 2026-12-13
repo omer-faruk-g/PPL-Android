@@ -1,0 +1,166 @@
+# On-demand APK build for the website's "Live Build & Download" button (the bridge in the main PPL repository,
+# bridge/worker.js, starts it). Project rule: no compiled file is committed or attached to a GitHub Release. This
+# workflow only produces a short-lived workflow artifact (deleted by GitHub after 1 day); the intermediate artifact
+# is deleted at the end.
+#
+# Signing: if the repository secret PPL_DEBUG_KEYSTORE_B64 (base64 of a keystore with alias ppl_debug, passwords
+# "android") exists, every build is signed with that key, so a new APK installs over the old one. Without it each
+# build gets a fresh throw-away key and the old app must be uninstalled first.
+name: on-demand-build
+run-name: "PPL ${{ inputs.platform }} build"
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "Target platform"
+        type: choice
+        options: [android]
+        default: android
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: on-demand-${{ inputs.platform }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    name: Android APK (arm64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OAUTH_CLIENT_ID: ${{ secrets.OAUTH_CLIENT_ID }}
+      CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Binary check
+        run: bash tools/check_no_binaries.sh
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost && df -h /
+      - name: Toolchain - Zalith Launcher 2 binary dependencies (pinned, SHA-256)
+        run: bash tools/fetch_upstream_blobs.sh
+      - name: Toolchain - Android NDK
+        run: |
+          ndk="${ANDROID_NDK_LATEST_HOME:-}"
+          [ -f "$ndk/source.properties" ] || { sdkmanager --install "ndk;27.0.12077973"; ndk="$ANDROID_HOME/ndk/27.0.12077973"; }
+          echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "9.8.2"
+      - name: HybridEngine jar (from the main PPL repository, arm64 engine inside)
+        run: |
+          set -o pipefail
+          bash tools/build_engine_jar.sh | tee "$RUNNER_TEMP/engine.log"
+          grep '^PPL_ENGINE_SHA256=' "$RUNNER_TEMP/engine.log" | tail -1 >> "$GITHUB_ENV"
+      - name: Toolchain - Rust (PetLib)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+      - name: Toolchain - cargo-ndk
+        run: |
+          version="4.1.2"
+          curl -sL "https://github.com/bbqsrc/cargo-ndk/releases/download/v${version}/cargo-ndk-x86_64-unknown-linux-gnu-v${version}.tgz" |
+            tar xz -C "$HOME/.cargo/bin" --strip-components=1
+          chmod +x "$HOME/.cargo/bin"/cargo-ndk*
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "9.5.0"
+      - name: Signing key
+        env:
+          KS_B64: ${{ secrets.PPL_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            printf '%s' "$KS_B64" | base64 -d > ZalithLauncher/ppl_debug.jks
+            echo "SIGNING=stable" >> "$GITHUB_ENV"
+          else
+            bash tools/make_debug_keystore.sh
+            echo "SIGNING=one-off" >> "$GITHUB_ENV"
+          fi
+      - name: Build APK
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          gradle --no-daemon :ZalithLauncher:assembleDebug -Darch=arm64
+      - name: Check APK (id, version, embedded engine)
+        run: |
+          set -euo pipefail
+          APK="$(ls ZalithLauncher/build/outputs/apk/debug/*.apk | head -1)"
+          AAPT="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
+          ver="$(sed -n 's/^launcher_version_name=//p' ZalithLauncher/gradle.properties)"
+          "$AAPT" dump badging "$APK" | head -3 | tee "$RUNNER_TEMP/badging.txt"
+          grep -q "package: name='com.photonpulse.launcher.debug'" "$RUNNER_TEMP/badging.txt"
+          grep -q "versionName='$ver-debug'" "$RUNNER_TEMP/badging.txt"
+          unzip -l "$APK" | grep -q "assets/ppl/hybridengine-"
+          mkdir -p out
+          cp "$APK" "out/PhotonPulseLauncher-$ver-arm64.apk"
+          echo "$ver" > out/version.txt
+          echo "$SIGNING" > out/signing.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ondemand-tmp-apk
+          path: out/
+          retention-days: 1
+          if-no-files-found: error
+      - name: Delete build output
+        if: always()
+        run: rm -rf ZalithLauncher/build/outputs ZalithLauncher/ppl_debug.jks
+
+  package:
+    name: Package
+    needs: [apk]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write   # delete the intermediate artifact
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: ondemand-tmp-apk, path: tmp }
+      - name: Assemble, SHA-256
+        id: pack
+        run: |
+          set -euo pipefail
+          ver="$(cat tmp/version.txt)"; signing="$(cat tmp/signing.txt)"
+          mkdir -p dist
+          cp tmp/*.apk dist/
+          if [ "$signing" = stable ]; then
+            note="Signed with the project's build key: installs over an earlier PPL Android build from this page."
+          else
+            note="Signed with a one-off key: uninstall an earlier PPL Android build first (export your worlds before)."
+          fi
+          cat > dist/BUILD-INFO.txt <<INFO
+          Photon Pulse Launcher (Android) $ver, arm64-v8a, Android 8.0 or newer
+          Unofficial modified version of Zalith Launcher 2 (GPL-3.0). Source: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY
+          Source commit: $GITHUB_SHA
+          Built by: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          Built at: $(date -u +%Y-%m-%dT%H:%M:%SZ)
+          Debug build. $note
+          Compare SHA256SUMS.txt before installing.
+          INFO
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+          # The bridge reads these annotations to show the fingerprints on the website.
+          while read -r sha file; do echo "::notice title=SHA256::$file $sha"; done < dist/SHA256SUMS.txt
+          echo "name=PPL-Android-$ver-android" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.pack.outputs.name }}
+          path: dist/
+          retention-days: 1
+          if-no-files-found: error
+      - name: Delete intermediate artifact
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.name | startswith("ondemand-tmp-")) | .id' |
+          while read -r id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"; done

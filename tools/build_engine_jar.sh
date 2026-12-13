@@ -2,21 +2,23 @@
 # HybridEngine evrensel jar'ını (Android arm64 .so gömülü) ana PPL deposundan KAYNAKTAN derler ve APK'nın
 # varlıklarına koyar: ZalithLauncher/build/pplAssets/ppl/hybridengine-<sürüm>.jar. Hiçbir ikili dosya git'e girmez.
 # Gerekenler: git, Android NDK (ANDROID_NDK_HOME), cmake, make, gcc, JDK 25 (26.4 adaptörü), gradle, curl, python3.
-# Ortam: PPL_REPO (varsayılan ana depo), PPL_REF (varsayılan main), PPL_WORK (çalışma klasörü).
+# Ortam: PPL_REPO (varsayılan ana depo), PPL_REF (dal, etiket ya da commit; varsayılan PPL_REF_DEFAULT), PPL_WORK.
 # Çıktı: son satırda "PPL_ENGINE_SHA256=<sha>" (CI bunu GITHUB_ENV'e yazar, APK jar'ı bu özetle doğrular).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PPL_REPO="${PPL_REPO:-https://github.com/omer-faruk-g/Photon-Pulse-Launcher.git}"
-PPL_REF="${PPL_REF:-main}"
+# Ana depoda HybridEngine 6.2.0 olan son commit. Ana depo 6.3/6.4'e geçti; Engine.VERSION ile birlikte güncelle.
+PPL_REF_DEFAULT="d0f7237248e1b804aa1a553441f379575fa680dc"
+PPL_REF="${PPL_REF:-$PPL_REF_DEFAULT}"
 WORK="${PPL_WORK:-$ROOT/third_party/ppl-main}"
 VERSION="$(sed -n 's/.*const val VERSION = "\(.*\)".*/\1/p' "$ROOT/ppl-core/src/main/kotlin/com/photonpulse/core/engine/Engine.kt")"
 [[ -n "$VERSION" ]] || { echo "Engine.VERSION okunamadi"; exit 1; }
 
+# Dal, etiket ya da tam commit kimliği: hepsi aynı yoldan (sığ fetch + FETCH_HEAD) alınır.
 if [[ ! -d "$WORK/.git" ]]; then
-  git clone -q --depth 1 --branch "$PPL_REF" "$PPL_REPO" "$WORK"
-else
-  git -C "$WORK" fetch -q --depth 1 origin "$PPL_REF" && git -C "$WORK" checkout -q --detach FETCH_HEAD
+  git init -q "$WORK" && git -C "$WORK" remote add origin "$PPL_REPO"
 fi
+git -C "$WORK" fetch -q --depth 1 origin "$PPL_REF" && git -C "$WORK" checkout -q --detach FETCH_HEAD
 echo "ana depo: $(git -C "$WORK" rev-parse --short HEAD) ($PPL_REF)"
 
 # 1) Android arm64 libengine.so (NDK) -> build/native-android/libengine.so
