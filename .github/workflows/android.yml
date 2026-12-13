@@ -76,7 +76,7 @@ jobs:
       - name: Rust (PetLib)
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android  # PetLib tüm ABI'ler için derler
       - name: cargo-ndk
         run: |
           version="4.1.2"
