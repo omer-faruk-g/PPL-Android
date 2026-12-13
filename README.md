@@ -3,14 +3,14 @@
 **Unofficial Modified Version** of [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) ·
 Zalith Launcher 2 tabanlı **resmi olmayan değiştirilmiş sürüm**.
 
-Photon Pulse Launcher (PPL) 6.0.0, masaüstü PPL'nin Android istemcisidir. Oyun başlatma, Java çalışma ortamı, LWJGL,
+Photon Pulse Launcher (PPL) 6.2.0, masaüstü PPL'nin Android istemcisidir. Oyun başlatma, Java çalışma ortamı, LWJGL,
 çiziciler (renderer) ve dokunmatik kontroller Zalith Launcher 2'den gelir; arayüz, kimlik ve PPL özellikleri yenidir.
 
 ## 🇹🇷 Türkçe
 
 - **Kategoriler:** PvP, Survival, SMP ve kendi kategorilerin. Her kategori kendi izole oyun klasörüdür
   (`versions/PPL-<kimlik>/`). "Hazırla" Minecraft + Fabric + Fabric API + HybridEngine'i tek dokunuşla kurar.
-- **HybridEngine:** APK'ya gömülü `hybridengine-6.0.0.jar` (arm64 motoru içinde) yeni kategorilerde otomatik açılır.
+- **HybridEngine:** APK'ya gömülü `hybridengine-6.2.0.jar` (arm64 motoru içinde) yeni kategorilerde otomatik açılır.
   Android'de güvenli kısıtlar: kare üretimi ve Hi-Z kapalı; çözünürlük ölçeği yalnız Vulkan ya da Zink'te. Motor
   yüzünden çöken kategori bir sonraki açılışta güvenli moda alınır.
 - **Karşılama:** 3 adım: tema (Sıcak Gün Işığı / Sakin Gece), donanım taraması (Adreno/Mali/PowerVR/Xclipse, Vulkan,
@@ -35,7 +35,7 @@ birim testlerini çalıştırır; APK yüklenmez.
 
 ## 🇬🇧 English
 
-PPL 6.0.0 is the Android client of Photon Pulse Launcher: categories with isolated game folders, one-tap
+PPL 6.2.0 is the Android client of Photon Pulse Launcher: categories with isolated game folders, one-tap
 Fabric + HybridEngine setup, a 3-step welcome with GPU/Vulkan detection, and the PPL Catalog market (mobile packs first,
 every file checked against SHA-512 and SHA-256). Game launching, the Java runtime, LWJGL, renderers and touch controls
 come from Zalith Launcher 2. No binaries are stored in this repository; see "Derleme" above.

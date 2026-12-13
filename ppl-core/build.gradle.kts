@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.photonpulse"
-version = "6.0.0"
+version = "6.2.0"
 
 // Uygulama Java 17 hedefler; derleyen JDK 17+ olabilir (CI 17, yerel 21)
 java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }

@@ -13,9 +13,9 @@ object CatalogRules {
     /** `[a-z0-9-]`, 3-64, baş/son `-` yok. */
     fun validId(id: String) = id.length in 3..64 && !id.startsWith('-') && !id.endsWith('-') && id.only("-") && id.lower() == id
 
-    /** `[A-Za-z0-9._+-]`, 1-128, `.jar` ile biter, `.` ile başlamaz, `..` içermez. */
+    /** `[A-Za-z0-9._+-]`, 1-128, `.jar` ile biter, `.` ile başlamaz, `..` içermez, Windows aygıt adı değil (v6.2). */
     fun validFile(f: String) = f.isNotEmpty() && f.length <= 128 && f.only("._+-") && !f.contains("..") &&
-        !f.startsWith('.') && f.length > 4 && f.lower().endsWith(".jar")
+        !f.startsWith('.') && f.length > 4 && f.lower().endsWith(".jar") && com.photonpulse.core.Security.safeName(f)  // CON.jar vb.
 
     fun validMc(mc: String) = mc.isNotEmpty() && mc.length <= 32 && mc.only(".-") && mc.lower() == mc
 

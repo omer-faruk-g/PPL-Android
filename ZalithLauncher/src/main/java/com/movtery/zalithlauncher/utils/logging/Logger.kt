@@ -151,7 +151,7 @@ object Logger : CoroutineScope {
         logWriter?.apply {
             println(formatted)
             message.throwable?.also { th ->
-                th.printStackTrace(this@apply)
+                println(com.photonpulse.core.Security.redact(Log.getStackTraceString(th)))  // PPL 6.2: maskeli yığın
                 printToLogcat(message.level, th)
             }
             flush()
@@ -169,7 +169,7 @@ object Logger : CoroutineScope {
     }
 
     private fun printToLogcat(level: Level, throwable: Throwable) {
-        val thMessage = Log.getStackTraceString(throwable)
+        val thMessage = com.photonpulse.core.Security.redact(Log.getStackTraceString(throwable))
 
         when (level) {
             Level.ERROR -> Log.e("AppLog", thMessage)
@@ -228,7 +228,7 @@ object Logger : CoroutineScope {
             time = System.currentTimeMillis(),
             tag = tag,
             level = level,
-            message = message,
+            message = com.photonpulse.core.Security.redact(message),  // PPL 6.2: jetonlar günlüğe düşmez
             throwable = throwable
         )
 

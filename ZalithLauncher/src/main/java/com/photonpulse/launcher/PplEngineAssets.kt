@@ -7,7 +7,7 @@ import com.photonpulse.core.engine.Engine
 import java.io.File
 
 /**
- * APK'ya derleme sırasında gömülen `assets/ppl/hybridengine-6.0.0.jar` (git'te yok; CI ana PPL deposundan derler).
+ * APK'ya derleme sırasında gömülen `assets/ppl/hybridengine-<sürüm>.jar` (git'te yok; CI ana PPL deposundan derler).
  * Jar ilk kullanımda uygulama klasörüne çıkarılır ve BuildConfig.PPL_ENGINE_SHA256 ile doğrulanır.
  */
 object PplEngineAssets {

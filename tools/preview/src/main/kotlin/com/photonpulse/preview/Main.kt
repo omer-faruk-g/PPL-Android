@@ -123,7 +123,7 @@ fun main(args: Array<String>) {
     }
     shot(out, "12-hakkinda", false, tr, h = 520) {
         Column(Modifier.padding(24.dp).width(520.dp)) {
-            PplAboutCard("6.0.0", "ppl a1b2c3d", "a82ffd63b77cac3803132b953c574f49bc32d793", {})
+            PplAboutCard("6.2.0", "ppl a1b2c3d", "a82ffd63b77cac3803132b953c574f49bc32d793", {})
             PplUnofficialLine()
         }
     }

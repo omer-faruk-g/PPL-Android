@@ -25,8 +25,12 @@ class CatalogInstaller(private val net: CatalogNet, private val parallel: Int = 
         val pool = Executors.newFixedThreadPool(parallel.coerceIn(1, 4))
         try {
             val jobs = ArrayList<Pair<CatalogMod, Future<String?>>>()
+            val root = modsDir.canonicalFile
             for (m in pack.mods) {
+                if (!CatalogRules.validFile(m.file)) throw CatalogException("geçersiz dosya adı: ${m.file}")
                 val dst = File(modsDir, m.file)
+                // v6.2: hedef mod klasörünün içinde kalmalı (sembolik bağla dışarı yazılmaz)
+                if (dst.canonicalFile.parentFile != root) throw CatalogException("hedef mod klasörünün dışında: ${m.file}")
                 if (dst.isFile && matches(dst, m)) {
                     reused++
                     bytes.addAndGet(m.size)

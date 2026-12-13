@@ -7,7 +7,7 @@ Copyright (C) MovTery and contributors, licensed under the GNU General Public Li
 
 ## Modifications (2026-12-13, Photon Pulse)
 
-- Application id `com.photonpulse.launcher`, name "Photon Pulse Launcher", version 6.0.0 (60000). The internal Kotlin
+- Application id `com.photonpulse.launcher`, name "Photon Pulse Launcher", version 6.2.0 (60200). The internal Kotlin
   package `com.movtery.zalithlauncher` is kept because native JNI symbols depend on it.
 - New home screen (categories), 3-step welcome, catalog tab, About card and "Unofficial Modified Version" line on the
   startup screen: `ppl-ui/`, `ppl-core/`, `ZalithLauncher/src/main/java/com/photonpulse/launcher/`.

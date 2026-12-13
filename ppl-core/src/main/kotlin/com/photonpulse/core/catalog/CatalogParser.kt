@@ -103,6 +103,7 @@ object CatalogParser {
             val o = el.takeIf { it.isJsonObject }?.asJsonObject
             val c = QuickCmd(o.str("key"), o.str("cmd"))
             if (!CatalogRules.validQuickCmd(c.cmd) || (c.key.isNotEmpty() && !CatalogRules.validZoomKey(c.key))) fail("geçersiz kısa komut")
+            com.photonpulse.core.Security.unsafePackCommand(c.cmd)?.let { fail("güvensiz kısa komut: $it") }  // v6.2
             c
         }
         val modsArr = j.arr("mods")
