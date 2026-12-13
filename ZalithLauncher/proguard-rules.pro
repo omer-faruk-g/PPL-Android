@@ -59,3 +59,5 @@
 
 # SoraEditor language-textmate
 -keep class org.jcodings.** { *; }
+# PPL: Gson ile okunan/yazılan PPL veri sınıfları (alan adları korunmalı)
+-keep class com.photonpulse.core.** { *; }

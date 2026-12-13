@@ -1,0 +1,166 @@
+package com.photonpulse.launcher
+
+import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.movtery.zalithlauncher.game.account.AccountsManager
+import com.movtery.zalithlauncher.game.renderer.Renderers
+import com.movtery.zalithlauncher.game.version.installed.Version
+import com.movtery.zalithlauncher.game.version.installed.VersionsManager
+import com.movtery.zalithlauncher.setting.LauncherSettings
+import com.movtery.zalithlauncher.setting.RendererSettings
+import com.movtery.zalithlauncher.setting.enums.DarkMode
+import com.photonpulse.core.device.DeviceProfile
+import com.photonpulse.ui.common.LocalPplStrings
+import com.photonpulse.ui.common.PplBackdrop
+import com.photonpulse.ui.home.HomeActions
+import com.photonpulse.ui.home.HomeUi
+import com.photonpulse.ui.home.PplHomeScreen
+import com.photonpulse.ui.welcome.DeviceUi
+import com.photonpulse.ui.welcome.PplWelcomeScreen
+import com.photonpulse.ui.welcome.WelcomeActions
+import com.photonpulse.ui.welcome.WelcomeUi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.Locale
+
+/** ZL2 LauncherScreen'in yerine geçen PPL ana ekranı (ilk açılışta 3 adımlı karşılama). */
+@Composable
+fun PplHomeRoute(
+    dark: Boolean,
+    onLaunchGame: (Version) -> Unit,
+    openAccounts: () -> Unit,
+    openVersionSettings: (Version) -> Unit,
+    openCatalog: () -> Unit,
+) {
+    val context = LocalContext.current
+    val ctl = remember { PplHomeController.get(context) }
+    val prefs = remember { PplPrefs(context) }
+    var onboarded by remember { mutableStateOf(prefs.onboarded) }
+
+    PplRoot(dark) {
+        val strings = LocalPplStrings.current
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+            ctl.reload()
+            ctl.checkLastLaunch(strings)
+        }
+        PplBackdrop {
+            if (!onboarded) {
+                Welcome(context, ctl, prefs, dark) { onboarded = true }
+            } else {
+                Home(ctl, strings, onLaunchGame, openAccounts, openVersionSettings, openCatalog)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Home(
+    ctl: PplHomeController,
+    strings: com.photonpulse.ui.common.PplStrings,
+    onLaunchGame: (Version) -> Unit,
+    toAccounts: () -> Unit,
+    toVersionSettings: (Version) -> Unit,
+    toCatalog: () -> Unit,
+) {
+    val st by ctl.state.collectAsStateWithLifecycle()
+    val versions by VersionsManager.versions.collectAsStateWithLifecycle()
+    val account by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
+    val cats = remember(st, versions) { ctl.ui(st, strings) }
+    val ui = HomeUi(cats, st.store.selected, account?.username, ctl.deviceLine(), st.busy, st.banner)
+    val sel = st.store.categories.firstOrNull { it.id == ui.selected?.id }
+
+    PplHomeScreen(ui, object : HomeActions {
+        override fun select(id: String) = ctl.select(id)
+        override fun addCategory(name: String, kind: String) = ctl.add(strings, name, kind)
+        override fun prepare(mcVersion: String) { sel?.let { ctl.prepare(strings, it.id, mcVersion) } }
+        override fun setEngine(on: Boolean) { sel?.let { ctl.update(it.copy(engine = on)) } }
+        override fun clearSafeMode() { sel?.let { ctl.update(it.copy(safeMode = false)) } }
+        override fun deleteCategory(id: String) = ctl.delete(id)
+        override fun openAccounts() = toAccounts()
+        override fun openVersionSettings() { ctl.versionOf(sel)?.let(toVersionSettings) }
+        override fun openCatalog() = toCatalog()
+        override fun dismissBanner() = ctl.banner(null)
+        override fun play() {
+            val c = sel ?: return
+            val v = ctl.versionOf(c)
+            when {
+                v == null -> ctl.banner(strings["ppl_home_not_ready"])
+                account == null -> { ctl.banner(strings["ppl_home_need_account"]); toAccounts() }
+                else -> {
+                    VersionsManager.saveCurrentVersion(v.getVersionName())
+                    ctl.beforeLaunch(c, v)
+                    onLaunchGame(v)
+                }
+            }
+        }
+    })
+}
+
+@Composable
+private fun Welcome(context: Context, ctl: PplHomeController, prefs: PplPrefs, dark: Boolean, done: () -> Unit) {
+    val strings = LocalPplStrings.current
+    var ui by remember { mutableStateOf(WelcomeUi(step = 0, dark = dark, device = null)) }
+    val st by ctl.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        val p = withContext(Dispatchers.Default) { runCatching { PplDevice.profile(context) }.getOrNull() } ?: return@LaunchedEffect
+        applyProfile(p, prefs)
+        ui = ui.copy(device = deviceUi(p))
+    }
+    fun finishOnboarding() {
+        prefs.onboarded = true
+        done()
+    }
+    PplWelcomeScreen(ui.copy(busy = st.busy), object : WelcomeActions {
+        override fun setDark(dark: Boolean) {
+            LauncherSettings.launcherDarkMode.save(if (dark) DarkMode.Enable else DarkMode.Disable)
+            ui = ui.copy(dark = dark)
+        }
+        override fun next() { ui = ui.copy(step = (ui.step + 1).coerceAtMost(2)) }
+        override fun back() { ui = ui.copy(step = (ui.step - 1).coerceAtLeast(0)) }
+        override fun setKind(kind: String) { ui = ui.copy(kind = kind) }
+        override fun setMc(mc: String) { ui = ui.copy(mc = mc) }
+        override fun skip() = finishOnboarding()
+        override fun finish() {
+            // Varsayılan kategorilerden seçilen tür (pvp/survival/smp) hazırlanır; arka planda sürer, ana ekran ilerlemeyi gösterir.
+            val cat = ctl.state.value.store.categories.firstOrNull { it.kind == ui.kind } ?: ctl.state.value.store.categories.firstOrNull()
+            if (cat != null) {
+                ctl.select(cat.id)
+                if (!cat.ready) ctl.prepare(strings, cat.id, ui.mc)
+            }
+            finishOnboarding()
+        }
+    })
+}
+
+/** Önerilen renderer yalnız kullanıcı daha önce seçmediyse yazılır; cihaz satırı ve GPU üreticisi saklanır. */
+private fun applyProfile(p: DeviceProfile, prefs: PplPrefs) {
+    prefs.gpuVendor = p.vendor
+    prefs.deviceLine = buildString {
+        append(p.gpuName.ifBlank { p.vendor.label })
+        if (p.vulkan) append(" · Vulkan ").append(p.vulkanVersion)
+        append(" · ").append(String.format(Locale.ROOT, "%.1f GB", p.ramMb / 1024.0))
+    }
+    if (RendererSettings.renderer.getValue().isEmpty()) {
+        Renderers.getRenderers().firstOrNull { it.getRendererId() == p.recommended.zlId }
+            ?.let { RendererSettings.renderer.save(it.getUniqueIdentifier()) }
+    }
+}
+
+private fun deviceUi(p: DeviceProfile) = DeviceUi(
+    gpu = p.gpuName.ifBlank { p.vendor.label },
+    vulkan = p.vulkanVersion,
+    ramGb = String.format(Locale.getDefault(), "%.1f GB", p.ramMb / 1024.0),
+    renderer = Renderers.getRenderers().firstOrNull { it.getRendererId() == p.recommended.zlId }?.getRendererName() ?: p.recommended.pplName,
+    xmxMb = p.recommendedXmxMb,
+    notes = p.notes,
+    supported = p.supported,
+)

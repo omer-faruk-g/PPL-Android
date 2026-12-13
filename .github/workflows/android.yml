@@ -1,0 +1,106 @@
+# PPL Android: temiz depo denetimi, PPL çekirdek testleri, HybridEngine jar'ı (kaynaktan) ve APK derlemesi + birim testleri.
+# Proje kuralı: GitHub'da ikili dosya yok. APK, .so ve .jar bu işte üretilir, doğrulanır ve atılır; yapıt (artifact)
+# ya da sürüm eki olarak YÜKLENMEZ. APK'yı telefona kurmak için tools/build_apk.sh ile kendi bilgisayarında derle.
+name: android
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      ppl_ref:
+        description: "HybridEngine için ana PPL deposu dalı/etiketi"
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Temiz depo + PPL çekirdek testleri
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: İkili dosya denetimi
+        run: bash tools/check_no_binaries.sh
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "9.5.0"
+      - name: Katalog, kategori, cihaz, motor ve TR/EN metin testleri
+        run: gradle --no-daemon -p ppl-core test
+
+  apk:
+    name: HybridEngine jar + APK (arm64) + birim testleri
+    needs: core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OAUTH_CLIENT_ID: ${{ secrets.OAUTH_CLIENT_ID }}
+      CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+      - name: Disk alanı
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost && df -h /
+      - name: Zalith Launcher 2 ikili bağımlılıkları (sabit commit + SHA-256)
+        run: bash tools/fetch_upstream_blobs.sh
+      - name: Android NDK
+        run: |
+          ndk="${ANDROID_NDK_LATEST_HOME:-}"
+          [ -f "$ndk/source.properties" ] || { sdkmanager --install "ndk;27.0.12077973"; ndk="$ANDROID_HOME/ndk/27.0.12077973"; }
+          echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "9.8.2"
+      - name: HybridEngine jar (ana depodan, arm64 motoru gömülü)
+        run: |
+          set -o pipefail
+          bash tools/build_engine_jar.sh | tee "$RUNNER_TEMP/engine.log"
+          grep '^PPL_ENGINE_SHA256=' "$RUNNER_TEMP/engine.log" | tail -1 >> "$GITHUB_ENV"
+        env:
+          PPL_REF: ${{ inputs.ppl_ref || 'main' }}
+      - name: Rust (PetLib)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: cargo-ndk
+        run: |
+          version="4.1.2"
+          curl -sL "https://github.com/bbqsrc/cargo-ndk/releases/download/v${version}/cargo-ndk-x86_64-unknown-linux-gnu-v${version}.tgz" |
+            tar xz -C "$HOME/.cargo/bin" --strip-components=1
+          chmod +x "$HOME/.cargo/bin"/cargo-ndk*
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "9.5.0"
+      - name: Hata ayıklama imza anahtarı (geçici)
+        run: bash tools/make_debug_keystore.sh
+      - name: APK derle + birim testleri
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          gradle --no-daemon :ZalithLauncher:assembleDebug :ZalithLauncher:testDebugUnitTest -Darch=arm64
+      - name: APK doğrulama (kimlik, sürüm, gömülü motor)
+        run: |
+          APK="$(ls ZalithLauncher/build/outputs/apk/debug/*.apk | head -1)"
+          AAPT="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
+          "$AAPT" dump badging "$APK" | head -3 | tee "$RUNNER_TEMP/badging.txt"
+          grep -q "package: name='com.photonpulse.launcher.debug'" "$RUNNER_TEMP/badging.txt"
+          grep -q "versionName='6.0.0-debug'" "$RUNNER_TEMP/badging.txt"
+          unzip -l "$APK" | grep -q "assets/ppl/hybridengine-6.0.0.jar"
+          echo "APK $(( $(stat -c %s "$APK") / 1048576 )) MB; yüklenmeyecek (ikili dosya kuralı)"
+      - name: Derleme çıktısını sil
+        if: always()
+        run: rm -rf ZalithLauncher/build/outputs ZalithLauncher/ppl_debug.jks

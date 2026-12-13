@@ -97,6 +97,18 @@ fun AboutInfoScreen(
             isVisible = isVisible,
             contentPadding = PaddingValues(all = 12.dp)
         ) {
+            // PPL: Photon Pulse kimliği, GPL-3.0 kaynak bağlantısı ve Zalith Launcher 2 atfı (aşağıdaki Zalith kartları korunur)
+            animatedItem { ctx ->
+                com.photonpulse.launcher.PplRoot(com.movtery.zalithlauncher.setting.enums.isLauncherInDarkTheme()) {
+                    com.photonpulse.ui.about.PplAboutCard(
+                        version = BuildConfig.VERSION_NAME,
+                        commit = "",
+                        upstreamCommit = "a82ffd6",
+                        onOpen = openLink,
+                        modifier = Modifier.animated(ctx).padding(bottom = 12.dp),
+                    )
+                }
+            }
             animatedItem { ctx ->
                 ChunkLayout(
                     modifier = Modifier.animated(ctx),
@@ -107,14 +119,9 @@ fun AboutInfoScreen(
 
                         ButtonIconItem(
                             icon = painterResource(R.drawable.img_launcher),
-                            title = BuildKeys.LAUNCHER_NAME,
-                            text = stringResource(R.string.about_launcher_version, BuildConfig.VERSION_NAME),
+                            title = "Zalith Launcher 2",
+                            text = "MovTery, GPL-3.0 (PPL tabanı)",
                             button = {
-                                Button(
-                                    onClick = checkUpdate
-                                ) {
-                                    Text(text = stringResource(R.string.upgrade_title))
-                                }
                                 Button(
                                     onClick = { openLink(URL_PROJECT) }
                                 ) {

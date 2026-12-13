@@ -64,6 +64,11 @@ sealed interface NormalNavKey : TitledNavKey {
         @Contextual override val title: AndroidStringText = androidText(R.string.terracotta_terracotta)
     }
 
+    /** PPL Katalog Pazarı */
+    @Serializable data object PplCatalog : NormalNavKey {
+        @Contextual override val title: AndroidStringText = androidText(R.string.ppl_nav_catalog)
+    }
+
     /** 查看日志屏幕 */
     @Serializable data class LogView(
         val logPath: String

@@ -28,8 +28,9 @@ val launcherVersionCode = (project.findProperty("launcher_version_code") as? Str
 val launcherVersionName = project.findProperty("launcher_version_name") as? String ?: error("The \"launcher_version_name\" property is not set in gradle.properties.")
 
 val defaultOAuthClientID = project.findProperty("oauth_client_id") as? String
-val defaultStorePassword = project.findProperty("default_store_password") as? String ?: error("The \"default_store_password\" property is not set in gradle.properties.")
-val defaultKeyPassword = project.findProperty("default_key_password") as? String ?: error("The \"default_key_password\" property is not set in gradle.properties.")
+// PPL: imza anahtarları depoda değildir (ikili dosya yasağı). Hata ayıklama anahtarı tools/make_debug_keystore.sh ile üretilir;
+// sürüm anahtarı PPL_KEYSTORE / PPL_STORE_PASSWORD / PPL_KEY_ALIAS / PPL_KEY_PASSWORD ortam değişkenlerinden gelir.
+val pplEngineSha256 = (System.getenv("PPL_ENGINE_SHA256") ?: (project.findProperty("ppl_engine_sha256") as? String)).orEmpty()
 val defaultCurseForgeApiKey = project.findProperty("curseforge_api_key") as? String
 
 val projectArch: String = System.getProperty("arch", "all")
@@ -206,6 +207,13 @@ androidComponents {
         variant.sources.assets?.addStaticSourceDirectory(
             layout.buildDirectory.dir("legalAssets").get().asFile.absolutePath
         )
+        // PPL: paylaşılan çekirdek (katalog, kategori, cihaz, motor) ve arayüz kaynakları
+        variant.sources.kotlin?.addStaticSourceDirectory(rootProject.file("ppl-core/src/main/kotlin").absolutePath)
+        variant.sources.kotlin?.addStaticSourceDirectory(rootProject.file("ppl-ui/src/main/kotlin").absolutePath)
+        // PPL: HybridEngine jar'ı derleme sırasında build/pplAssets/ppl/ altına konur (depoda değil)
+        variant.sources.assets?.addStaticSourceDirectory(
+            layout.buildDirectory.dir("pplAssets").get().asFile.absolutePath
+        )
     }
 }
 
@@ -219,28 +227,29 @@ android {
 
     signingConfigs {
         create("releaseBuild") {
-            storeFile = file("zalith_launcher.jks")
-            storePassword = getKeyFromLocal("STORE_PASSWORD", ".store_password.txt")
-            keyAlias = "movtery_zalith"
-            keyPassword = getKeyFromLocal("KEY_PASSWORD", ".key_password.txt")
+            storeFile = file(System.getenv("PPL_KEYSTORE") ?: "ppl_release.jks")
+            storePassword = getKeyFromLocal("PPL_STORE_PASSWORD", ".store_password.txt")
+            keyAlias = System.getenv("PPL_KEY_ALIAS") ?: "ppl"
+            keyPassword = getKeyFromLocal("PPL_KEY_PASSWORD", ".key_password.txt")
         }
         create("debugBuild") {
-            storeFile = file("zalith_launcher_debug.jks")
-            storePassword = defaultStorePassword
-            keyAlias = "movtery_zalith_debug"
-            keyPassword = defaultKeyPassword
+            storeFile = file("ppl_debug.jks")
+            storePassword = "android"
+            keyAlias = "ppl_debug"
+            keyPassword = "android"
         }
     }
 
     defaultConfig {
-        applicationId = zalithPackageName
-        applicationIdSuffix = ".v2"
+        // PPL: iç Kotlin paketi (namespace) JNI sembolleri yüzünden com.movtery.zalithlauncher kalır; uygulama kimliği PPL'nin.
+        applicationId = "com.photonpulse.launcher"
         minSdk = 26
         targetSdk = 34
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = launcherVersionCode
         versionName = launcherVersionName
         manifestPlaceholders["launcher_name"] = launcherAPPName
+        buildConfigField("String", "PPL_ENGINE_SHA256", "\"$pplEngineSha256\"")
     }
 
     buildTypes {

@@ -126,6 +126,9 @@ import java.util.Locale
 
 private const val TAG = "MainActivity"
 
+/** PPL: Zalith'in güncelleme/sponsor uç noktaları kapalı. */
+private const val PPL_ZALITH_SERVICES = false
+
 @AndroidEntryPoint
 class MainActivity : BaseAppCompatActivity() {
     override fun isIgnoreNotch(): Boolean = LauncherSettings.launcherFullScreen.getValue()
@@ -228,15 +231,16 @@ class MainActivity : BaseAppCompatActivity() {
         //初始化通知管理（创建渠道）
         NotificationManager.initManager(this)
 
+        // PPL: Zalith güncelleme ve sponsor sunucuları sorgulanmaz (PPL kendi sürümlerini GitHub'da yayınlar).
         //检查更新
-        if (!isImporting && launcherUpgradeViewModel.operation == LauncherUpgradeOperation.None) {
+        if (PPL_ZALITH_SERVICES && !isImporting && launcherUpgradeViewModel.operation == LauncherUpgradeOperation.None) {
             lifecycleScope.launch {
                 launcherUpgradeViewModel.checkOnAppStart()
             }
         }
 
         //拉取当月赞助者数据
-        lifecycleScope.launch {
+        if (PPL_ZALITH_SERVICES) lifecycleScope.launch {
             sponsorsViewModel.loadOnStart(
                 showLastMonth = GuideProgress.isPlayed(GuideKeys.Main) && !isImporting
             )
@@ -602,6 +606,10 @@ class MainActivity : BaseAppCompatActivity() {
      * 检查启动器更新
      */
     private fun checkUpdate() {
+        if (!PPL_ZALITH_SERVICES) {
+            openLink("https://github.com/omer-faruk-g/PPL-Android/releases")
+            return
+        }
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 val success = launcherUpgradeViewModel.checkManually(

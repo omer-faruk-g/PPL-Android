@@ -199,7 +199,7 @@ fun MainScreen(
                 toMultiplayerScreen = {
                     screenBackStackModel.mainScreen.removeAndNavigateTo(
                         removes = screenBackStackModel.clearBeforeNavKeys,
-                        screenKey = NormalNavKey.Multiplayer
+                        screenKey = NormalNavKey.PplCatalog
                     )
                 },
                 openFileManager = {
@@ -264,7 +264,8 @@ private fun <E: TitledNavKey> TopBar(
 ) {
     val festivals = LocalFestivals.current
 
-    val inMultiplayerScreen = mainScreenKey is NormalNavKey.Multiplayer
+    // PPL: üst çubuktaki çok oyunculu (Terracotta) yerine Katalog sekmesi
+    val inMultiplayerScreen = mainScreenKey is NormalNavKey.PplCatalog
     val inDownloadScreen = mainScreenKey is NestedNavKey.Download
     val inSettingsScreen = mainScreenKey is NestedNavKey.Settings
 
@@ -343,7 +344,7 @@ private fun <E: TitledNavKey> TopBar(
                 if (parent == null) {
                     if (festivals.isEmpty()) {
                         Text(
-                            text = BuildKeys.LAUNCHER_IDENTIFIER,
+                            text = BuildKeys.LAUNCHER_NAME,
                             style = style,
                             softWrap = softWarp,
                             maxLines = maxLines
@@ -419,8 +420,8 @@ private fun <E: TitledNavKey> TopBar(
 
                 TopBarRailItem(
                     selected = inMultiplayerScreen,
-                    painter = painterResource(R.drawable.ic_group_filled),
-                    text = stringResource(R.string.terracotta),
+                    painter = androidx.compose.ui.graphics.vector.rememberVectorPainter(com.photonpulse.ui.icons.PplIcons.Catalog),
+                    text = stringResource(R.string.ppl_nav_catalog),
                     onClick = {
                         if (!inMultiplayerScreen) toMultiplayerScreen()
                     },
@@ -651,6 +652,17 @@ private fun NavigationUI(
                     MultiplayerScreen(
                         backScreenViewModel = screenBackStackModel,
                         eventViewModel = eventViewModel
+                    )
+                }
+                entry<NormalNavKey.PplCatalog> {
+                    com.photonpulse.launcher.PplCatalogRoute(
+                        dark = com.movtery.zalithlauncher.setting.enums.isLauncherInDarkTheme(),
+                        openHome = {
+                            screenBackStackModel.mainScreen.removeAndNavigateTo(
+                                removes = screenBackStackModel.clearBeforeNavKeys,
+                                screenKey = NormalNavKey.LauncherMain
+                            )
+                        }
                     )
                 }
                 entry<NormalNavKey.LogView> { key ->

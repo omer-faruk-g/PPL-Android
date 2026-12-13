@@ -623,6 +623,8 @@ fun ZalithLauncherTheme(
                 if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             }
 
+            colorTheme == ColorThemeType.PHOTON_PULSE -> com.photonpulse.launcher.PplAndroid.colorScheme(darkTheme)
+
             darkTheme -> when (colorTheme) {
                 ColorThemeType.EMBERMIRE -> embermireDark
                 ColorThemeType.VELVET_ROSE -> velvetRoseDark
@@ -635,7 +637,7 @@ fun ZalithLauncherTheme(
                     color = customColor,
                     style = customPaletteStyle
                 )
-                else -> embermireDark
+                else -> com.photonpulse.launcher.PplAndroid.colorScheme(true)
             }
 
             else -> when (colorTheme) {
@@ -650,7 +652,7 @@ fun ZalithLauncherTheme(
                     color = customColor,
                     style = customPaletteStyle
                 )
-                else -> embermireLight
+                else -> com.photonpulse.launcher.PplAndroid.colorScheme(false)
             }
         }
     }
@@ -684,6 +686,7 @@ fun ZalithLauncherTheme(
             colorScheme = currentDisplayScheme,
             motionScheme = MotionScheme.expressive(),
             typography = AppTypography,
+            shapes = com.photonpulse.ui.theme.PplShapes,
             content = content
         )
     }

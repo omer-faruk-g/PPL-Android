@@ -31,6 +31,8 @@ data class ColorTheme(
 )
 
 enum class ColorThemeType {
+    /** PPL: Sıcak Gün Işığı / Sakin Gece (adaçayı + kiremit). Varsayılan. */
+    PHOTON_PULSE,
     DYNAMIC,
     EMBERMIRE,
     VELVET_ROSE,

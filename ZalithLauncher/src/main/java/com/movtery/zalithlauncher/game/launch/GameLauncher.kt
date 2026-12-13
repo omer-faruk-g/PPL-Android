@@ -191,6 +191,9 @@ class GameLauncher(
             val dirPath = dir.absolutePath
             put("jna.boot.library.path", dirPath) //覆盖父类添加的jna路径
         }
+
+        // PPL: HybridEngine'e cihaz/renderer/güvenli mod bilgisi
+        putAll(com.photonpulse.launcher.PplLaunch.javaProperties(version, runCatching { Renderers.getCurrentRenderer().getRendererId() }.getOrNull()))
     }
 
     override fun chdir(): String {

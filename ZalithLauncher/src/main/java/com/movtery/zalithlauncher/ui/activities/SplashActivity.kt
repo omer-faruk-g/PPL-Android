@@ -141,18 +141,26 @@ class SplashActivity : BaseAppCompatActivity() {
                     color = backgroundColor(),
                     contentColor = onBackgroundColor()
                 ) {
-                    SplashScreen(
-                        startAllTask = { startAllTask() },
-                        onWelcomeFinished = {
-                            acceptCurrentAgreement()
-                            switchScreen(SplashOperation.Loading)
-                            checkTasksToMain()
-                        },
-                        onExitClick = { finishAffinity() },
-                        availableAgreement = availableAgreement,
-                        unpackItems = unpackItems,
-                        screenViewModel = backStackViewModel
-                    )
+                    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+                        SplashScreen(
+                            startAllTask = { startAllTask() },
+                            onWelcomeFinished = {
+                                acceptCurrentAgreement()
+                                switchScreen(SplashOperation.Loading)
+                                checkTasksToMain()
+                            },
+                            onExitClick = { finishAffinity() },
+                            availableAgreement = availableAgreement,
+                            unpackItems = unpackItems,
+                            screenViewModel = backStackViewModel
+                        )
+                        // PPL: Zalith Launcher 2 lisans ek koşulu (README Bölüm 7): açılış ekranında "Unofficial Modified Version"
+                        androidx.compose.foundation.layout.Box(Modifier.align(androidx.compose.ui.Alignment.BottomCenter)) {
+                            com.photonpulse.launcher.PplRoot(com.movtery.zalithlauncher.setting.enums.isLauncherInDarkTheme()) {
+                                com.photonpulse.ui.about.PplUnofficialLine()
+                            }
+                        }
+                    }
                 }
             }
         }

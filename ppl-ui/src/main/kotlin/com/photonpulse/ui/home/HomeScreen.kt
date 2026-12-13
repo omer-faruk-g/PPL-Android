@@ -1,0 +1,213 @@
+package com.photonpulse.ui.home
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.photonpulse.ui.common.GlassCard
+import com.photonpulse.ui.common.IconTextRow
+import com.photonpulse.ui.common.InfoRow
+import com.photonpulse.ui.common.LocalPplStrings
+import com.photonpulse.ui.common.PplButton
+import com.photonpulse.ui.common.PplButtonStyle
+import com.photonpulse.ui.common.PplChip
+import com.photonpulse.ui.common.PplProgress
+import com.photonpulse.ui.common.SectionLabel
+import com.photonpulse.ui.common.Tag
+import com.photonpulse.ui.icons.PplIcons
+import com.photonpulse.ui.theme.LocalPplColors
+import com.photonpulse.ui.theme.PplShapeTokens
+
+/** Desteklenen Minecraft sürümleri: HybridEngine evrensel jar'ının adaptörleriyle aynı (Engine.SUPPORTED_MC). */
+val PplMcChoices = listOf("1.21.8", "1.21.11", "26.4", "1.21.4")
+
+/**
+ * PPL ana ekranı (yatay telefon düzeni): üstte kategori çubuğu, solda seçili kategorinin cam kartı, sağda hesap +
+ * cihaz kartı ve büyük Oyna düğmesi. Hazırlanmamış kategoride Oyna yerine "Hazırla" (Fabric + HybridEngine tek dokunuş).
+ */
+@Composable
+fun PplHomeScreen(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier) {
+    val s = LocalPplStrings.current
+    val c = LocalPplColors.current
+    var adding by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf<CategoryUi?>(null) }
+    Column(modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
+        CategoryBar(ui, actions, onAdd = { adding = true })
+        Spacer(Modifier.height(16.dp))
+        ui.banner?.let { msg ->
+            Row(
+                Modifier.fillMaxWidth().clip(PplShapeTokens.Chip).clickable { actions.dismissBanner() }
+                    .padding(bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) { IconTextRow(PplIcons.Info, msg, tint = c.terracottaInk) }
+        }
+        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            val sel = ui.selected
+            var mc by remember(sel?.id) { mutableStateOf(PplMcChoices.first()) }
+            AnimatedContent(sel, Modifier.weight(1.45f).fillMaxHeight(), transitionSpec = {
+                fadeIn(tween(150)) togetherWith fadeOut(tween(150))
+            }, label = "category") { cat ->
+                if (cat != null) CategoryCard(cat, ui.busy != null, mc, { mc = it }, actions, onDelete = { confirmDelete = cat })
+            }
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                AccountCard(ui.accountName, ui.deviceLine, actions)
+                Spacer(Modifier.weight(1f))
+                ui.busy?.let { b ->
+                    Text(b.label, color = c.textMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    PplProgress(b.fraction)
+                }
+                val ready = sel?.ready == true
+                PplButton(
+                    text = if (ready) s["ppl_home_play"] else s["ppl_home_prepare"],
+                    onClick = { if (ready) actions.play() else actions.prepare(mc) },
+                    icon = if (ready) PplIcons.Play else PplIcons.Download,
+                    style = if (ready) PplButtonStyle.Primary else PplButtonStyle.Warm,
+                    enabled = sel != null && ui.busy == null,
+                    modifier = Modifier.fillMaxWidth(),
+                    height = 56.dp,
+                )
+            }
+        }
+    }
+    if (adding) AddCategoryDialog(onDismiss = { adding = false }, onCreate = { n, k -> adding = false; actions.addCategory(n, k) })
+    confirmDelete?.let { cat ->
+        ConfirmDialog(
+            title = s.fmt("ppl_delete_title", cat.name), body = s["ppl_delete_body"], confirm = s["ppl_delete_confirm"],
+            onDismiss = { confirmDelete = null }, onConfirm = { confirmDelete = null; actions.deleteCategory(cat.id) },
+        )
+    }
+}
+
+@Composable
+private fun CategoryBar(ui: HomeUi, actions: HomeActions, onAdd: () -> Unit) {
+    val s = LocalPplStrings.current
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        ui.categories.forEach { cat ->
+            PplChip(
+                text = cat.name, selected = cat.id == ui.selected?.id, onClick = { actions.select(cat.id) },
+                icon = PplIcons.forKind(cat.kind), badge = if (cat.ready) null else s["ppl_tag_new"],
+            )
+        }
+        PplChip(s["ppl_home_add"], false, onAdd, icon = PplIcons.Plus)
+    }
+}
+
+@Composable
+private fun CategoryCard(cat: CategoryUi, busy: Boolean, mc: String, onMc: (String) -> Unit, actions: HomeActions, onDelete: () -> Unit) {
+    val s = LocalPplStrings.current
+    val c = LocalPplColors.current
+    GlassCard(Modifier.fillMaxSize(), padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(PplIcons.forKind(cat.kind), null, tint = c.sageInk, modifier = Modifier.size(26.dp))
+            Row(Modifier.padding(start = 10.dp).weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                Text(cat.name, Modifier.weight(1f, fill = false), color = c.text, fontSize = 22.sp,
+                    fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val kindName = s["ppl_kind_" + cat.kind]
+                if (!kindName.equals(cat.name, ignoreCase = true)) {
+                    Spacer(Modifier.width(8.dp))
+                    Tag(kindName)
+                }
+                if (cat.safeMode) {
+                    Spacer(Modifier.width(6.dp))
+                    Tag(s["ppl_tag_safe"], warm = true)
+                }
+            }
+            Icon(PplIcons.Trash, s["ppl_delete_confirm"], tint = c.textMuted,
+                modifier = Modifier.size(34.dp).clip(PplShapeTokens.Chip).clickable(enabled = !busy, onClick = onDelete).padding(8.dp))
+        }
+        Spacer(Modifier.height(8.dp))
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            if (!cat.ready) {
+                Text(s["ppl_home_not_ready"], color = c.textMuted, fontSize = 14.sp, lineHeight = 20.sp)
+                Spacer(Modifier.height(12.dp))
+                SectionLabel(s["ppl_home_pick_version"])
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PplMcChoices.forEach { v -> PplChip(v, v == mc, { onMc(v) }) }
+                }
+                Spacer(Modifier.height(12.dp))
+                IconTextRow(PplIcons.Engine, s["ppl_home_engine_default"], tint = c.sageInk)
+            } else {
+                Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(PplIcons.Engine, null, tint = c.textMuted, modifier = Modifier.size(18.dp))
+                    Column(Modifier.padding(start = 10.dp).weight(1f)) {
+                        Text("HybridEngine", color = c.textMuted, fontSize = 14.sp)
+                        Text(s[cat.engineStatusKey], fontSize = 12.sp, fontWeight = FontWeight.Medium,
+                            color = if (cat.engineOn && cat.engineStatusKey == "ppl_engine_active") c.sageInk else c.terracottaInk)
+                    }
+                    Switch(
+                        checked = cat.engineOn, onCheckedChange = { actions.setEngine(it) }, enabled = !busy,
+                        colors = SwitchDefaults.colors(checkedTrackColor = c.sage, checkedThumbColor = c.onSage),
+                    )
+                }
+                InfoRow(PplIcons.Star, s["ppl_home_version"], listOf(cat.mcVersion, cat.loader).filter { it.isNotEmpty() }.joinToString(" · "))
+                InfoRow(PplIcons.Catalog, s["ppl_home_mods"], cat.modCount.toString())
+                if (cat.rendererLabel.isNotEmpty()) InfoRow(PplIcons.Chip, s["ppl_home_renderer"], cat.rendererLabel)
+                if (cat.ramMb > 0) InfoRow(PplIcons.Settings, s["ppl_home_ram"], "${cat.ramMb} MB")
+                if (cat.catalogName.isNotEmpty()) InfoRow(PplIcons.Download, s["ppl_home_from_catalog"], cat.catalogName)
+            }
+        }
+        if (cat.ready) {
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PplButton(s["ppl_home_version_settings"], { actions.openVersionSettings() }, Modifier.weight(1f), PplIcons.Settings,
+                    PplButtonStyle.Ghost, enabled = !busy, height = 40.dp)
+                if (cat.safeMode) PplButton(s["ppl_home_clear_safe"], { actions.clearSafeMode() }, Modifier.weight(1f), null,
+                    PplButtonStyle.Ghost, enabled = !busy, height = 40.dp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccountCard(account: String?, deviceLine: String, actions: HomeActions) {
+    val s = LocalPplStrings.current
+    val c = LocalPplColors.current
+    GlassCard(Modifier.fillMaxWidth().clip(PplShapeTokens.Card).clickable { actions.openAccounts() }, padding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(PplIcons.User, null, tint = c.sageInk, modifier = Modifier.size(28.dp))
+            Column(Modifier.padding(start = 12.dp).weight(1f)) {
+                Text(account ?: s["ppl_home_no_account"], color = c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis)
+                Text(if (account == null) s["ppl_home_add_account"] else s["ppl_home_switch_account"], color = c.textMuted, fontSize = 12.sp)
+            }
+            Icon(PplIcons.ChevronRight, null, tint = c.textMuted, modifier = Modifier.size(20.dp))
+        }
+        if (deviceLine.isNotEmpty()) {
+            Spacer(Modifier.height(10.dp))
+            IconTextRow(PplIcons.Chip, deviceLine)
+        }
+    }
+}
