@@ -48,6 +48,8 @@
     <string name="ppl_engine_corrupt">Gömülü jar doğrulanamadı</string>
     <string name="ppl_engine_safe">Güvenli mod (yalnız HUD)</string>
     <string name="ppl_banner_safe_mode">%1$s son açılışta HybridEngine içinde çöktü. Bu kategoride motor özellikleri güvenli modda.</string>
+    <string name="ppl_banner_renderer_fallback">%1$s son açılışta oyun penceresini oluşturamadı. Çizici MobileGlues yapıldı, tekrar dene.</string>
+    <string name="ppl_banner_crash_safe">%1$s son açılışta çöktü. Önlem olarak bu kategoride HybridEngine güvenli moda alındı, tekrar dene.</string>
     <string name="ppl_banner_prepared">%1$s hazır.</string>
     <string name="ppl_err_no_fabric">Minecraft %1$s için Fabric yükleyicisi bulunamadı.</string>
     <string name="ppl_err_no_fabric_api">Minecraft %1$s için Fabric API bulunamadı.</string>

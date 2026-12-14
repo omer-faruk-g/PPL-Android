@@ -76,4 +76,8 @@ class PplPrefs(context: Context) {
     var deviceLine: String
         get() = p.getString("deviceLine", "").orEmpty()
         set(v) = p.edit().putString("deviceLine", v).apply()
+    /** 6.3: çizici seçim politikası sürümü (2 = Zink artık otomatik seçilmez). */
+    var rendererPolicy: Int
+        get() = p.getInt("rendererPolicy", 0)
+        set(v) = p.edit().putInt("rendererPolicy", v).apply()
 }

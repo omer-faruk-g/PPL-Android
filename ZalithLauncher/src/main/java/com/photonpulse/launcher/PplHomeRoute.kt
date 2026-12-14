@@ -48,6 +48,7 @@ fun PplHomeRoute(
 
     PplRoot(dark) {
         val strings = LocalPplStrings.current
+        LaunchedEffect(Unit) { PplRenderer.migrate(prefs) }  // 6.3: eski otomatik Zink -> MobileGlues
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
             ctl.reload()
             ctl.checkLastLaunch(strings)

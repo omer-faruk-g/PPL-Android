@@ -83,12 +83,10 @@ object DeviceProfiler {
         val vulkan11 = vk != null && (vk.first > 1 || vk.second >= 1)
         val arm64 = s.abi == "arm64-v8a"
         val notes = ArrayList<String>()
-        val adreno = adrenoModel(s.glRenderer)
-        // Seçim sırası: Adreno 6xx-7xx Turnip (Freedreno) sürücüsüyle Zink'te en kararlı; Vulkan 1.1+ olan diğer GPU'larda
-        // Zink; Vulkan yoksa ya da zayıfsa MobileGlues (GLES 3.2 üstünde) ve en sonda NG-GL4ES.
+        // 6.3: varsayılan her GLES cihazında MobileGlues (1.17+ için ZL2'nin önerdiği, en geniş uyumlu çizici).
+        // Zink (Kopper) otomatik seçilmez: Mali/Xclipse sürücülerinde ve bazı Adreno'larda pencere/bağlam oluşturulurken
+        // oyun "JVM -1" ile kapanabiliyor. Kullanıcı Zink'i ayarlardan elle seçebilir. GL bilgisi yoksa ya da PowerVR'da NG-GL4ES.
         val rec = when {
-            vendor == GpuVendor.ADRENO && adreno in 610..799 && vulkan11 -> RendererChoice.ZINK
-            vulkan11 && vendor != GpuVendor.POWERVR && s.totalRamMb >= 4096 -> RendererChoice.ZINK
             s.glRenderer.isNotEmpty() && vendor != GpuVendor.POWERVR -> RendererChoice.MOBILEGLUES
             else -> RendererChoice.NG_GL4ES
         }

@@ -48,6 +48,8 @@
     <string name="ppl_engine_corrupt">Bundled jar failed its check</string>
     <string name="ppl_engine_safe">Safe mode (HUD only)</string>
     <string name="ppl_banner_safe_mode">The last start of %1$s crashed inside HybridEngine. Engine features are in safe mode for this category.</string>
+    <string name="ppl_banner_renderer_fallback">The last start of %1$s could not create the game window. The renderer was switched to MobileGlues, try again.</string>
+    <string name="ppl_banner_crash_safe">The last start of %1$s crashed. HybridEngine is in safe mode for this category as a precaution, try again.</string>
     <string name="ppl_banner_prepared">%1$s is ready.</string>
     <string name="ppl_err_no_fabric">No Fabric loader was found for Minecraft %1$s.</string>
     <string name="ppl_err_no_fabric_api">Fabric API was not found for Minecraft %1$s.</string>

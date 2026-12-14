@@ -53,9 +53,9 @@ class CategoryDeviceEngineTest {
 
     @Test fun deviceProfiles() {
         val a = scan("Adreno (TM) 740")
-        assertEquals(GpuVendor.ADRENO, a.vendor); assertEquals(RendererChoice.ZINK, a.recommended); assertEquals(740, DeviceProfiler.adrenoModel("Adreno (TM) 740"))
+        assertEquals(GpuVendor.ADRENO, a.vendor); assertEquals(RendererChoice.MOBILEGLUES, a.recommended); assertEquals(740, DeviceProfiler.adrenoModel("Adreno (TM) 740"))
         val m = scan("Mali-G78 MP14", "ARM")
-        assertEquals(GpuVendor.MALI, m.vendor); assertEquals(RendererChoice.ZINK, m.recommended)
+        assertEquals(GpuVendor.MALI, m.vendor); assertEquals(RendererChoice.MOBILEGLUES, m.recommended)
         val weak = scan("Mali-G52", "ARM", vk = "", ram = 3000)
         assertEquals(RendererChoice.MOBILEGLUES, weak.recommended)
         assertTrue(weak.notes.containsAll(listOf("ppl_note_no_vulkan", "ppl_note_low_ram")))
@@ -92,5 +92,10 @@ class CategoryDeviceEngineTest {
         val soFail = "java.lang.UnsatisfiedLinkError: dlopen failed: libengine.so not found"
         assertTrue(Engine.crashedByEngine(engineCrash)); assertFalse(Engine.crashedByEngine(otherCrash))
         assertTrue(Engine.crashedByEngine(soFail)); assertFalse(Engine.crashedByEngine("[main/INFO]: Stopping!"))
+        // 6.3: çizici/bağlam çöküşü ve genel çöküş ayrımı
+        val windowFail = "[Render thread/ERROR]: GLFW error 65543: EGL: Failed to create context\n---- Minecraft Crash Report ----\nDescription: Initializing game\njava.lang.IllegalStateException: Failed to create window"
+        assertTrue(Engine.crashedByRenderer(windowFail)); assertTrue(Engine.crashed(windowFail)); assertFalse(Engine.crashedByEngine(windowFail))
+        assertFalse(Engine.crashedByRenderer(engineCrash)); assertFalse(Engine.crashed("[main/INFO]: Stopping!"))
+        assertTrue(Engine.crashed("#@!@# Game crashed! Crash report saved to: x"))
     }
 }

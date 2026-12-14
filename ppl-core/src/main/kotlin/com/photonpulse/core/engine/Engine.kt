@@ -71,6 +71,29 @@ object Engine {
      * Oyun günlüğünden motorun çöküşe yol açıp açmadığını kestirir: HybridEngine yığın izi, motor .so'sunun
      * yüklenememesi ya da HybridEngine mixin hatası. Başka modların çöküşü motoru güvenli moda almaz.
      */
+    /**
+     * 6.3: Çizici (renderer) ya da GL bağlamı kaynaklı açılış çöküşü: pencere/bağlam oluşturulamadı, GLFW hatası,
+     * çizici kütüphanesi yüklenemedi, sürücü/Zink hatası. Bu durumda launcher varsayılan çiziciye (MobileGlues) döner.
+     */
+    fun crashedByRenderer(log: String): Boolean {
+        val l = log.lowercase()
+        return RENDERER_SIGNS.any { l.contains(it) }
+    }
+
+    private val RENDERER_SIGNS = listOf(
+        "failed to create window", "glfw error", "couldn't set pixel format", "pixel format not accelerated",
+        "unable to initialize opengl", "no opengl context", "egl_bad", "eglcreatecontext", "eglmakecurrent failed",
+        "zink: could not", "zink_create_screen", "failed to load driver", "libosmesa", "vkcreateinstance failed",
+        "vk_error_initialization_failed", "vk_error_incompatible_driver", "gl_out_of_memory", "renderer library",
+        "lwjgl.opengl.libname", "glgetstring returned null", "opengl 3.2 is not supported", "opengl 3.3",
+    )
+
+    /** Oyun gerçekten çöktü mü (Minecraft çökme raporu, ölümcül hata ya da yakalanmayan istisna). */
+    fun crashed(log: String): Boolean =
+        log.contains("---- Minecraft Crash Report ----") || log.contains("#@!@# Game crashed") ||
+            log.contains("A fatal error has been detected by the Java Runtime") || log.contains("Exception in thread \"main\"") ||
+            log.contains("Exception in thread \"Render thread\"")
+
     fun crashedByEngine(log: String): Boolean {
         val lines = log.lineSequence().toList()
         val crash = lines.indexOfFirst { l ->

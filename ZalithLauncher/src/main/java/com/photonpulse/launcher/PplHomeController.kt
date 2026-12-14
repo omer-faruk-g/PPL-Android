@@ -168,10 +168,27 @@ class PplHomeController private constructor(private val app: Context) {
                 if (!log.isFile || log.lastModified() < t) return@withContext null  // oyun hâlâ açılmadı ya da yazmadı
                 marker.delete()
                 val text = runCatching { log.readText().takeLast(256 * 1024) }.getOrDefault("")
-                if (engineOn && !cat.safeMode && Engine.crashedByEngine(text)) cat else null
+                when {
+                    engineOn && !cat.safeMode && Engine.crashedByEngine(text) -> cat to "engine"
+                    // 6.3: pencere/GL bağlamı kurulamadı -> varsayılan çiziciye (MobileGlues) dön
+                    Engine.crashedByRenderer(text) && PplRenderer.fallBack(versionOf(cat)) -> cat to "renderer"
+                    // 6.3: nedeni bilinmeyen çöküş: motor açıksa önlem olarak güvenli mod (geri alınabilir)
+                    engineOn && !cat.safeMode && Engine.crashed(text) -> cat to "crash"
+                    else -> null
+                }
             } ?: return@launch
-            update(hit.copy(safeMode = true))
-            _state.update { it.copy(banner = strings.fmt("ppl_banner_safe_mode", hit.name)) }
+            val (cat, why) = hit
+            when (why) {
+                "renderer" -> _state.update { it.copy(banner = strings.fmt("ppl_banner_renderer_fallback", cat.name)) }
+                "crash" -> {
+                    update(cat.copy(safeMode = true))
+                    _state.update { it.copy(banner = strings.fmt("ppl_banner_crash_safe", cat.name)) }
+                }
+                else -> {
+                    update(cat.copy(safeMode = true))
+                    _state.update { it.copy(banner = strings.fmt("ppl_banner_safe_mode", cat.name)) }
+                }
+            }
         }
     }
 
