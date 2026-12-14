@@ -115,7 +115,8 @@ jobs:
           AAPT="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
           "$AAPT" dump badging "$APK" | head -3 | tee "$RUNNER_TEMP/badging.txt"
           grep -q "package: name='com.photonpulse.launcher.debug'" "$RUNNER_TEMP/badging.txt"
-          grep -q "versionName='6.3.0-debug'" "$RUNNER_TEMP/badging.txt"
+          ver="$(sed -n 's/^launcher_version_name=//p' ZalithLauncher/gradle.properties)"
+          grep -q "versionName='$ver-debug'" "$RUNNER_TEMP/badging.txt"
           unzip -l "$APK" | grep -q "assets/ppl/hybridengine-6.2.0.jar"
           echo "APK $(( $(stat -c %s "$APK") / 1048576 )) MB; yüklenmeyecek (ikili dosya kuralı)"
       - name: Derleme çıktısını sil
