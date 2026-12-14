@@ -123,4 +123,15 @@
     <string name="ppl_about_source">Source code (GPL-3.0)</string>
     <string name="ppl_about_license">GNU General Public License v3</string>
     <string name="ppl_about_desktop">PPL for desktop and HybridEngine</string>
+    <string name="ppl_update_available">Update v%1$s is available.</string>
+    <string name="ppl_update_download">Download</string>
+    <string name="ppl_update_download_mb">Download (%1$d MB)</string>
+    <string name="ppl_update_building">Preparing v%1$s on the PPL build server. This can take a while.</string>
+    <string name="ppl_update_downloading">Downloading v%1$s</string>
+    <string name="ppl_update_ready">v%1$s is downloaded and its SHA-256 fingerprint matches GitHub.</string>
+    <string name="ppl_update_install">Install</string>
+    <string name="ppl_update_later">Later</string>
+    <string name="ppl_update_permission">Allow installs from PPL on the next screen, then tap Install again.</string>
+    <string name="ppl_update_key">v%1$s is signed with a different key, so it can not install over this app. Back up your worlds, uninstall PPL and install the new version from the website.</string>
+    <string name="ppl_update_failed">The update check failed. PPL will try again later.</string>
 </resources>

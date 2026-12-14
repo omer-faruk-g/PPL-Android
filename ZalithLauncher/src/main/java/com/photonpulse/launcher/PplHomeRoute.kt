@@ -52,6 +52,7 @@ fun PplHomeRoute(
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
             ctl.reload()
             ctl.checkLastLaunch(strings)
+            PplUpdater.maybeCheck(context)  // v6.5: en çok 6 saatte bir
         }
         PplBackdrop {
             if (!onboarded) {
@@ -75,8 +76,10 @@ private fun Home(
     val st by ctl.state.collectAsStateWithLifecycle()
     val versions by VersionsManager.versions.collectAsStateWithLifecycle()
     val account by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
+    val update by PplUpdater.ui.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val cats = remember(st, versions) { ctl.ui(st, strings) }
-    val ui = HomeUi(cats, st.store.selected, account?.username, ctl.deviceLine(), st.busy, st.banner)
+    val ui = HomeUi(cats, st.store.selected, account?.username, ctl.deviceLine(), st.busy, st.banner, update)
     val sel = st.store.categories.firstOrNull { it.id == ui.selected?.id }
 
     PplHomeScreen(ui, object : HomeActions {
@@ -90,6 +93,8 @@ private fun Home(
         override fun openVersionSettings() { ctl.versionOf(sel)?.let(toVersionSettings) }
         override fun openCatalog() = toCatalog()
         override fun dismissBanner() = ctl.banner(null)
+        override fun updateAction() = PplUpdater.action(context)
+        override fun dismissUpdate() = PplUpdater.dismiss()
         override fun play() {
             val c = sel ?: return
             val v = ctl.versionOf(c)

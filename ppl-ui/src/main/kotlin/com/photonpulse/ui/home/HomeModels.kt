@@ -19,6 +19,12 @@ data class CategoryUi(
     val catalogName: String = "",
 )
 
+/**
+ * v6.5 güncelleme şeridi. state: available | building | downloading | ready | permission | key | failed.
+ * percent: -1 bilinmiyor. sizeMb: -1 bilinmiyor.
+ */
+data class UpdateUi(val state: String, val version: String, val percent: Int = -1, val sizeMb: Int = -1)
+
 data class BusyUi(val label: String, val fraction: Float?)
 
 data class HomeUi(
@@ -29,6 +35,8 @@ data class HomeUi(
     val busy: BusyUi? = null,
     /** Kısa bilgi/hata şeridi (çevrilmiş metin). */
     val banner: String? = null,
+    /** v6.5 otomatik güncelleme şeridi (yoksa gösterilmez). */
+    val update: UpdateUi? = null,
 ) {
     val selected: CategoryUi? get() = categories.firstOrNull { it.id == selectedId } ?: categories.firstOrNull()
 }
@@ -45,4 +53,7 @@ interface HomeActions {
     fun openVersionSettings()
     fun openCatalog()
     fun dismissBanner()
+    /** v6.5: şeritteki düğme (İndir / Kur). */
+    fun updateAction() {}
+    fun dismissUpdate() {}
 }

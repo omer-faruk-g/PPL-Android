@@ -3,13 +3,16 @@
 **Unofficial Modified Version** of [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) ·
 Zalith Launcher 2 tabanlı **resmi olmayan değiştirilmiş sürüm**.
 
-Photon Pulse Launcher (PPL) 6.3.0, masaüstü PPL'nin Android istemcisidir. Oyun başlatma, Java çalışma ortamı, LWJGL,
+Photon Pulse Launcher (PPL) 6.5.0, masaüstü PPL'nin Android istemcisidir. Oyun başlatma, Java çalışma ortamı, LWJGL,
 çiziciler (renderer) ve dokunmatik kontroller Zalith Launcher 2'den gelir; arayüz, kimlik ve PPL özellikleri yenidir.
 
 ## 🇹🇷 Türkçe
 
 - **Kategoriler:** PvP, Survival, SMP ve kendi kategorilerin. Her kategori kendi izole oyun klasörüdür
   (`versions/PPL-<kimlik>/`). "Hazırla" Minecraft + Fabric + Fabric API + HybridEngine'i tek dokunuşla kurar.
+- **Otomatik güncelleme (6.5.0):** yeni sürüm sitedeki canlı derleme sunucusundan alınır, SHA-256 parmak izi
+  GitHub'dan doğrulanır, Android'in onay ekranıyla kurulur (Wi-Fi'de kendiliğinden indirir). Ayrıntı: ana depoda
+  `docs/updater.md`.
 - **HybridEngine:** APK'ya gömülü `hybridengine-6.2.0.jar` (arm64 motoru içinde) yeni kategorilerde otomatik açılır.
   Android'de güvenli kısıtlar: kare üretimi ve Hi-Z kapalı; çözünürlük ölçeği yalnız Vulkan ya da Zink'te. Motor
   yüzünden çöken kategori bir sonraki açılışta güvenli moda alınır.
@@ -35,7 +38,8 @@ birim testlerini çalıştırır; APK yüklenmez.
 
 ## 🇬🇧 English
 
-PPL 6.3.0 is the Android client of Photon Pulse Launcher: categories with isolated game folders, one-tap
+PPL 6.5.0 is the Android client of Photon Pulse Launcher (from 6.5.0 it updates itself: the new APK comes from the
+website's live build server, its SHA-256 is checked against GitHub and Android's own install screen confirms it): categories with isolated game folders, one-tap
 Fabric + HybridEngine setup, a 3-step welcome with GPU/Vulkan detection, and the PPL Catalog market (mobile packs first,
 every file checked against SHA-512 and SHA-256). Game launching, the Java runtime, LWJGL, renderers and touch controls
 come from Zalith Launcher 2. No binaries are stored in this repository; see "Derleme" above.

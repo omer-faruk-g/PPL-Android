@@ -18,5 +18,8 @@ dependencies {
 tasks.test {
     // i18n testi uygulamanın strings.xml dosyalarını, kaynak testi ppl-ui kaynaklarını okur
     systemProperty("ppl.repoRoot", rootDir.parentFile.absolutePath)
+    // Masaüstü JVM'i "Origin" başlığını engeller; Android'in HttpURLConnection'ı (OkHttp) engellemez. Güncelleyici
+    // testi köprüye giden Origin başlığını doğrular.
+    systemProperty("sun.net.http.allowRestrictedHeaders", "true")
     testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }

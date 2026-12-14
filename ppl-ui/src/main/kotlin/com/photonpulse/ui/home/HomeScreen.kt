@@ -73,6 +73,7 @@ fun PplHomeScreen(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifie
                 verticalAlignment = Alignment.CenterVertically,
             ) { IconTextRow(PplIcons.Info, msg, tint = c.terracottaInk) }
         }
+        ui.update?.let { UpdateStrip(it, actions) }
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             val sel = ui.selected
             var mc by remember(sel?.id) { mutableStateOf(PplMcChoices.first()) }
@@ -208,6 +209,44 @@ private fun AccountCard(account: String?, deviceLine: String, actions: HomeActio
         if (deviceLine.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
             IconTextRow(PplIcons.Chip, deviceLine)
+        }
+    }
+}
+
+/** v6.5: yeni sürüm şeridi. Kurulum her zaman Android'in kendi onay ekranıyla yapılır. */
+@Composable
+private fun UpdateStrip(u: UpdateUi, actions: HomeActions) {
+    val s = LocalPplStrings.current
+    val c = LocalPplColors.current
+    val text = when (u.state) {
+        "available" -> s.fmt("ppl_update_available", u.version)
+        "building" -> s.fmt("ppl_update_building", u.version)
+        "downloading" -> s.fmt("ppl_update_downloading", u.version)
+        "ready" -> s.fmt("ppl_update_ready", u.version)
+        "permission" -> s["ppl_update_permission"]
+        "key" -> s.fmt("ppl_update_key", u.version)
+        else -> s["ppl_update_failed"]
+    }
+    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            IconTextRow(PplIcons.Download, text, Modifier.weight(1f), tint = c.sageInk)
+            val button = when (u.state) {
+                "available" -> if (u.sizeMb > 0) s.fmt("ppl_update_download_mb", u.sizeMb) else s["ppl_update_download"]
+                "ready", "permission" -> s["ppl_update_install"]
+                else -> null
+            }
+            if (button != null) {
+                Spacer(Modifier.width(12.dp))
+                PplButton(button, onClick = { actions.updateAction() }, icon = PplIcons.Download, height = 40.dp)
+            }
+            if (u.state != "building" && u.state != "downloading") {
+                Spacer(Modifier.width(8.dp))
+                PplButton(s["ppl_update_later"], onClick = { actions.dismissUpdate() }, style = PplButtonStyle.Ghost, height = 40.dp)
+            }
+        }
+        if (u.state == "building" || u.state == "downloading") {
+            Spacer(Modifier.height(6.dp))
+            PplProgress(if (u.percent >= 0) u.percent / 100f else null)
         }
     }
 }

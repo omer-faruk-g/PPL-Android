@@ -123,4 +123,15 @@
     <string name="ppl_about_source">Kaynak kodu (GPL-3.0)</string>
     <string name="ppl_about_license">GNU Genel Kamu Lisansı v3</string>
     <string name="ppl_about_desktop">Masaüstü PPL ve HybridEngine</string>
+    <string name="ppl_update_available">v%1$s güncellemesi var.</string>
+    <string name="ppl_update_download">İndir</string>
+    <string name="ppl_update_download_mb">İndir (%1$d MB)</string>
+    <string name="ppl_update_building">v%1$s PPL derleme sunucusunda hazırlanıyor. Bu biraz sürebilir.</string>
+    <string name="ppl_update_downloading">v%1$s indiriliyor</string>
+    <string name="ppl_update_ready">v%1$s indirildi ve SHA-256 parmak izi GitHub ile eşleşti.</string>
+    <string name="ppl_update_install">Kur</string>
+    <string name="ppl_update_later">Sonra</string>
+    <string name="ppl_update_permission">Sonraki ekranda PPL\'nin uygulama yüklemesine izin ver, sonra yeniden Kur\'a dokun.</string>
+    <string name="ppl_update_key">v%1$s farklı bir anahtarla imzalanmış, bu yüzden bu uygulamanın üzerine kurulamaz. Dünyalarını yedekle, PPL\'yi kaldır ve yeni sürümü siteden kur.</string>
+    <string name="ppl_update_failed">Güncelleme denetimi başarısız oldu. PPL daha sonra yeniden deneyecek.</string>
 </resources>
