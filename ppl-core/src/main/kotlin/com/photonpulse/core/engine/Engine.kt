@@ -7,7 +7,7 @@ import java.io.File
 
 /** HybridEngine'in APK içine gömülü evrensel jar'ı ile ilgili kurallar (ağ yok, saf dosya işi). */
 object Engine {
-    const val VERSION = "7.1.1"
+    const val VERSION = "7.1.2"
     const val JAR = "hybridengine-$VERSION.jar"
 
     /** Evrensel jar'ın adaptörleri (v4.0): 1.21.4, 1.21.7-1.21.8, 1.21.11, 26.4. */
