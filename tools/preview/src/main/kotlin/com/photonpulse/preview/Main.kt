@@ -12,6 +12,8 @@ import com.photonpulse.ui.catalog.*
 import com.photonpulse.ui.common.LocalPplStrings
 import com.photonpulse.ui.common.PplBackdrop
 import com.photonpulse.ui.common.PplStrings
+import com.photonpulse.ui.common.GlassCard
+import com.photonpulse.core.version.McVersions
 import com.photonpulse.ui.home.*
 import com.photonpulse.ui.theme.PplTheme
 import com.photonpulse.ui.welcome.*
@@ -128,4 +130,28 @@ fun main(args: Array<String>) {
         }
     }
     shot(out, "13-home-english", true, en) { PplHomeScreen(home, NoHome) }
+    // 6.6: tüm Minecraft sürümleri
+    shot(out, "14-hazirla-hybridengine-siz-surum", false, tr) {
+        PplHomeScreen(home.copy(selectedId = "survival"), NoHome, initialMc = "1.8.9")
+    }
+    val mcList = McListUi(sampleVersions)
+    shot(out, "15-tum-surumler", true, tr, w = 560, h = 560) {
+        Column(Modifier.padding(24.dp)) { GlassCard(Modifier.fillMaxWidth()) { McAllVersionsBody("1.21.8", mcList, {}, {}) } }
+    }
+    shot(out, "16-tum-surumler-eski", false, tr, w = 560, h = 560) {
+        Column(Modifier.padding(24.dp)) {
+            GlassCard(Modifier.fillMaxWidth()) {
+                McAllVersionsBody("1.8.9", mcList, {}, {}, initialKinds = setOf(McVersions.Kind.RELEASE, McVersions.Kind.OLD))
+            }
+        }
+    }
 }
+
+private val sampleVersions = listOf(
+    "26.4" to "2026-12-01", "26.3" to "2026-10-01", "1.21.11" to "2025-12-09", "1.21.10" to "2025-10-07", "1.21.8" to "2025-07-17",
+    "1.21.7" to "2025-06-30", "1.21.4" to "2024-12-03", "1.21.1" to "2024-08-08", "1.20.1" to "2023-06-12", "1.16.5" to "2021-01-15",
+    "1.12.2" to "2017-09-18", "1.8.9" to "2015-12-09", "1.7.10" to "2014-06-26", "1.0" to "2011-11-18",
+).map { McVersions.Entry(it.first, McVersions.Kind.RELEASE, it.second) } + listOf(
+    McVersions.Entry("b1.7.3", McVersions.Kind.OLD, "2011-07-08"), McVersions.Entry("a1.2.6", McVersions.Kind.OLD, "2010-12-03"),
+    McVersions.Entry("rd-132211", McVersions.Kind.OLD, "2009-05-13"),
+)

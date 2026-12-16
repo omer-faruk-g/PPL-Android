@@ -50,7 +50,10 @@ import com.photonpulse.ui.icons.PplIcons
 import com.photonpulse.ui.theme.LocalPplColors
 import com.photonpulse.ui.theme.PplShapeTokens
 
-/** Desteklenen Minecraft sürümleri: HybridEngine evrensel jar'ının adaptörleriyle aynı (Engine.SUPPORTED_MC). */
+/**
+ * Hızlı seçimler: HybridEngine'in çalıştığı sürümler (Engine.SUPPORTED_MC). 6.6'dan beri bunlar yalnız kısayoldur;
+ * "Tüm sürümler" penceresi Mojang listesindeki her sürümü (alfa/beta dahil) açar, diğerleri HybridEngine'siz oynanır.
+ */
 val PplMcChoices = listOf("1.21.8", "1.21.11", "26.4", "1.21.4")
 
 /**
@@ -58,7 +61,7 @@ val PplMcChoices = listOf("1.21.8", "1.21.11", "26.4", "1.21.4")
  * cihaz kartı ve büyük Oyna düğmesi. Hazırlanmamış kategoride Oyna yerine "Hazırla" (Fabric + HybridEngine tek dokunuş).
  */
 @Composable
-fun PplHomeScreen(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier) {
+fun PplHomeScreen(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier, initialMc: String = PplMcChoices.first()) {
     val s = LocalPplStrings.current
     val c = LocalPplColors.current
     var adding by remember { mutableStateOf(false) }
@@ -76,11 +79,11 @@ fun PplHomeScreen(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifie
         ui.update?.let { UpdateStrip(it, actions) }
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             val sel = ui.selected
-            var mc by remember(sel?.id) { mutableStateOf(PplMcChoices.first()) }
+            var mc by remember(sel?.id) { mutableStateOf(initialMc) }
             AnimatedContent(sel, Modifier.weight(1.45f).fillMaxHeight(), transitionSpec = {
                 fadeIn(tween(150)) togetherWith fadeOut(tween(150))
             }, label = "category") { cat ->
-                if (cat != null) CategoryCard(cat, ui.busy != null, mc, { mc = it }, actions, onDelete = { confirmDelete = cat })
+                if (cat != null) CategoryCard(cat, ui.busy != null, mc, { mc = it }, ui.mcList, actions, onDelete = { confirmDelete = cat })
             }
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 AccountCard(ui.accountName, ui.deviceLine, actions)
@@ -127,7 +130,7 @@ private fun CategoryBar(ui: HomeUi, actions: HomeActions, onAdd: () -> Unit) {
 }
 
 @Composable
-private fun CategoryCard(cat: CategoryUi, busy: Boolean, mc: String, onMc: (String) -> Unit, actions: HomeActions, onDelete: () -> Unit) {
+private fun CategoryCard(cat: CategoryUi, busy: Boolean, mc: String, onMc: (String) -> Unit, mcList: McListUi, actions: HomeActions, onDelete: () -> Unit) {
     val s = LocalPplStrings.current
     val c = LocalPplColors.current
     GlassCard(Modifier.fillMaxSize(), padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 14.dp)) {
@@ -156,11 +159,7 @@ private fun CategoryCard(cat: CategoryUi, busy: Boolean, mc: String, onMc: (Stri
                 Spacer(Modifier.height(12.dp))
                 SectionLabel(s["ppl_home_pick_version"])
                 Spacer(Modifier.height(8.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PplMcChoices.forEach { v -> PplChip(v, v == mc, { onMc(v) }) }
-                }
-                Spacer(Modifier.height(12.dp))
-                IconTextRow(PplIcons.Engine, s["ppl_home_engine_default"], tint = c.sageInk)
+                McVersionPicker(mc, onMc, mcList, onLoad = { actions.loadMcVersions() })
             } else {
                 Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(PplIcons.Engine, null, tint = c.textMuted, modifier = Modifier.size(18.dp))

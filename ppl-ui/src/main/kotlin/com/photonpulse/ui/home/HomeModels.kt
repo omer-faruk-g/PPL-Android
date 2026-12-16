@@ -37,6 +37,8 @@ data class HomeUi(
     val banner: String? = null,
     /** v6.5 otomatik güncelleme şeridi (yoksa gösterilmez). */
     val update: UpdateUi? = null,
+    /** 6.6: "Tüm sürümler" penceresinin listesi (Mojang sürüm listesi). */
+    val mcList: McListUi = McListUi(),
 ) {
     val selected: CategoryUi? get() = categories.firstOrNull { it.id == selectedId } ?: categories.firstOrNull()
 }
@@ -56,4 +58,6 @@ interface HomeActions {
     /** v6.5: şeritteki düğme (İndir / Kur). */
     fun updateAction() {}
     fun dismissUpdate() {}
+    /** 6.6: Mojang sürüm listesini (yeniden) yükler. */
+    fun loadMcVersions() {}
 }

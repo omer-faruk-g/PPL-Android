@@ -64,6 +64,8 @@ data class WelcomeUi(
     val kind: String = "pvp",
     val mc: String = PplMcChoices.first(),
     val busy: BusyUi? = null,
+    /** 6.6: tüm sürümler listesi. */
+    val mcList: com.photonpulse.ui.home.McListUi = com.photonpulse.ui.home.McListUi(),
 )
 
 interface WelcomeActions {
@@ -72,6 +74,8 @@ interface WelcomeActions {
     fun back()
     fun setKind(kind: String)
     fun setMc(mc: String)
+    /** 6.6: Mojang sürüm listesini yükler. */
+    fun loadMcVersions() {}
     /** Son adım: seçili kategoriyi hazırlar (Fabric + HybridEngine) ve ana ekrana geçer. */
     fun finish()
     fun skip()
@@ -203,11 +207,8 @@ private fun CategoryStep(ui: WelcomeUi, actions: WelcomeActions) {
         Spacer(Modifier.height(16.dp))
         Text(s["ppl_home_pick_version"], color = c.text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
         Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PplMcChoices.forEach { v -> PplChip(v, ui.mc == v, { actions.setMc(v) }) }
-        }
-        Spacer(Modifier.height(14.dp))
-        IconTextRow(PplIcons.Engine, s["ppl_welcome_engine_note"], tint = c.sageInk)
+        com.photonpulse.ui.home.McVersionPicker(ui.mc, { actions.setMc(it) }, ui.mcList, onLoad = { actions.loadMcVersions() },
+            engineNoteKey = "ppl_welcome_engine_note")
         Spacer(Modifier.weight(1f))
         ui.busy?.let { BusyBlock(it) }
     }

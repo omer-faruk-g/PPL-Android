@@ -28,7 +28,8 @@ import kotlin.coroutines.resumeWithException
 
 /**
  * Bir PPL kategorisini oyuna hazırlar: ZL2'nin kendi kurucusuyla Minecraft + Fabric + Fabric API'yi `versions/PPL-<id>/`
- * içine izole kurar (createIsolation varsayılan açık), sonra HybridEngine'i ekler.
+ * içine izole kurar (createIsolation varsayılan açık), sonra HybridEngine'i ekler. 6.6: her Minecraft sürümü kurulabilir;
+ * HybridEngine'siz sürümlerde Fabric isteğe bağlıdır.
  */
 class PplGameSetup(private val context: Context, private val scope: CoroutineScope) {
     class SetupException(message: String) : Exception(message)
@@ -48,12 +49,21 @@ class PplGameSetup(private val context: Context, private val scope: CoroutineSco
             return name
         }
         progress(strings["ppl_install_step_game"], null)
+        // 6.6: HybridEngine'li sürümler ve katalog paketleri Fabric ister. Diğer sürümlerde Fabric varsa kurulur (mod
+        // eklenebilsin), yoksa (1.14 öncesi, alfa/beta, Fabric'siz snapshot) saf Minecraft kurulur.
+        val needFabric = loaderVersion.isNotEmpty() || Engine.supportsMc(mc)
         val fabric = withContext(Dispatchers.IO) {
-            val list = FabricVersions.fetchFabricLoaderList(mc) ?: emptyList()
+            val list = runCatching { FabricVersions.fetchFabricLoaderList(mc) }
+                .onFailure { if (needFabric) throw it else Logger.warning(PplAndroid.TAG, "Fabric listesi alinamadi: $mc", it) }
+                .getOrNull() ?: emptyList()
             list.firstOrNull { loaderVersion.isNotEmpty() && it.version == loaderVersion } ?: list.firstOrNull { it.stable } ?: list.firstOrNull()
-        } ?: throw SetupException(strings.fmt("ppl_err_no_fabric", mc))
-        val api = withContext(Dispatchers.IO) { FabricAPIVersions.fetchVersionList(mc)?.firstOrNull() }
-            ?: throw SetupException(strings.fmt("ppl_err_no_fabric_api", mc))
+        }
+        if (fabric == null && needFabric) throw SetupException(strings.fmt("ppl_err_no_fabric", mc))
+        val api = if (fabric == null) null else withContext(Dispatchers.IO) {
+            runCatching { FabricAPIVersions.fetchVersionList(mc)?.firstOrNull() }.getOrNull()
+        }
+        if (fabric != null && api == null && needFabric) throw SetupException(strings.fmt("ppl_err_no_fabric_api", mc))
+        Logger.info(PplAndroid.TAG, "$name: Minecraft $mc, " + if (fabric != null) "Fabric ${fabric.version}" else "saf (Fabric yok)")
         val installer = GameInstaller(context, GameDownloadInfo(gameVersion = mc, customVersionName = name, fabric = fabric, fabricAPI = api), scope)
         val watcher = scope.launch {
             installer.tasksFlow.flatMapLatest { tasks ->

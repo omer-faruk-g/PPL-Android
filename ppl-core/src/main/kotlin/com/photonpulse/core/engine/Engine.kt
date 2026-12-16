@@ -13,7 +13,10 @@ object Engine {
     /** Evrensel jar'ın adaptörleri (v4.0): 1.21.4, 1.21.7-1.21.8, 1.21.11, 26.4. */
     val SUPPORTED_MC = setOf("1.21.4", "1.21.7", "1.21.8", "1.21.11", "26.4")
 
-    fun supports(mc: String, loader: String) = loader == "fabric" && mc in SUPPORTED_MC
+    fun supports(mc: String, loader: String) = loader == "fabric" && supportsMc(mc)
+
+    /** 6.6: Sürüm HybridEngine'i taşıyabilir mi (Fabric gerekir). Diğer tüm sürümler motor olmadan oynanır. */
+    fun supportsMc(mc: String) = mc in SUPPORTED_MC
 
     sealed interface InstallResult {
         data object Installed : InstallResult

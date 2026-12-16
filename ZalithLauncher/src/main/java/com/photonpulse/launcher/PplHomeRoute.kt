@@ -77,9 +77,10 @@ private fun Home(
     val versions by VersionsManager.versions.collectAsStateWithLifecycle()
     val account by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
     val update by PplUpdater.ui.collectAsStateWithLifecycle()
+    val mcList by ctl.mcList.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val cats = remember(st, versions) { ctl.ui(st, strings) }
-    val ui = HomeUi(cats, st.store.selected, account?.username, ctl.deviceLine(), st.busy, st.banner, update)
+    val ui = HomeUi(cats, st.store.selected, account?.username, ctl.deviceLine(), st.busy, st.banner, update, mcList)
     val sel = st.store.categories.firstOrNull { it.id == ui.selected?.id }
 
     PplHomeScreen(ui, object : HomeActions {
@@ -95,6 +96,7 @@ private fun Home(
         override fun dismissBanner() = ctl.banner(null)
         override fun updateAction() = PplUpdater.action(context)
         override fun dismissUpdate() = PplUpdater.dismiss()
+        override fun loadMcVersions() = ctl.loadMcVersions()
         override fun play() {
             val c = sel ?: return
             val v = ctl.versionOf(c)
@@ -116,6 +118,7 @@ private fun Welcome(context: Context, ctl: PplHomeController, prefs: PplPrefs, d
     val strings = LocalPplStrings.current
     var ui by remember { mutableStateOf(WelcomeUi(step = 0, dark = dark, device = null)) }
     val st by ctl.state.collectAsStateWithLifecycle()
+    val mcList by ctl.mcList.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
         val p = withContext(Dispatchers.Default) { runCatching { PplDevice.profile(context) }.getOrNull() } ?: return@LaunchedEffect
         applyProfile(p, prefs)
@@ -125,7 +128,7 @@ private fun Welcome(context: Context, ctl: PplHomeController, prefs: PplPrefs, d
         prefs.onboarded = true
         done()
     }
-    PplWelcomeScreen(ui.copy(busy = st.busy), object : WelcomeActions {
+    PplWelcomeScreen(ui.copy(busy = st.busy, mcList = mcList), object : WelcomeActions {
         override fun setDark(dark: Boolean) {
             LauncherSettings.launcherDarkMode.save(if (dark) DarkMode.Enable else DarkMode.Disable)
             ui = ui.copy(dark = dark)
@@ -134,6 +137,7 @@ private fun Welcome(context: Context, ctl: PplHomeController, prefs: PplPrefs, d
         override fun back() { ui = ui.copy(step = (ui.step - 1).coerceAtLeast(0)) }
         override fun setKind(kind: String) { ui = ui.copy(kind = kind) }
         override fun setMc(mc: String) { ui = ui.copy(mc = mc) }
+        override fun loadMcVersions() = ctl.loadMcVersions()
         override fun skip() = finishOnboarding()
         override fun finish() {
             // Varsayılan kategorilerden seçilen tür (pvp/survival/smp) hazırlanır; arka planda sürer, ana ekran ilerlemeyi gösterir.

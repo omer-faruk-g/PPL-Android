@@ -12,6 +12,9 @@ import com.photonpulse.core.engine.Engine
 import com.photonpulse.ui.common.PplStrings
 import com.photonpulse.ui.home.BusyUi
 import com.photonpulse.ui.home.CategoryUi
+import com.photonpulse.ui.home.McListUi
+import com.movtery.zalithlauncher.game.versioninfo.MinecraftVersions
+import com.photonpulse.core.version.McVersions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -51,6 +54,23 @@ class PplHomeController private constructor(private val app: Context) {
 
     private val _state = MutableStateFlow(State(runCatching { store().load() }.getOrElse { CategoryStore.State("pvp", CategoryStore.defaults(0)) }))
     val state = _state.asStateFlow()
+
+    private val _mcList = MutableStateFlow(McListUi())
+    /** 6.6: Mojang listesindeki tüm sürümler ("Tüm sürümler" penceresi). */
+    val mcList = _mcList.asStateFlow()
+
+    fun loadMcVersions() {
+        val cur = _mcList.value
+        if (cur.loading || cur.entries != null) return
+        _mcList.value = McListUi(loading = true)
+        scope.launch {
+            val r = runCatching { withContext(Dispatchers.IO) { MinecraftVersions.getVersionManifest() } }
+            _mcList.value = r.fold(
+                { m -> McListUi(m.versions.map { McVersions.Entry(it.id, McVersions.kindOf(it.type), it.releaseTime) }) },
+                { t -> Logger.warning(PplAndroid.TAG, "Surum listesi alinamadi", t); McListUi(error = t.message ?: t.javaClass.simpleName) },
+            )
+        }
+    }
 
     fun versionOf(c: Category?): Version? =
         c?.takeIf { it.ready }?.let { cat -> VersionsManager.versions.value.firstOrNull { it.getVersionName() == cat.versionName } }
@@ -100,7 +120,10 @@ class PplHomeController private constructor(private val app: Context) {
 
     fun banner(msg: String?) = _state.update { it.copy(banner = msg) }
 
-    /** Hazırla: Minecraft + Fabric + Fabric API izole kurulur, sonra HybridEngine eklenir. */
+    /**
+     * Hazırla: Minecraft + (varsa) Fabric + Fabric API izole kurulur, sonra sürüm destekliyorsa HybridEngine eklenir.
+     * 6.6: HybridEngine'siz sürümlerde Fabric yoksa saf Minecraft kurulur.
+     */
     fun prepare(
         strings: PplStrings, id: String, mc: String, loaderVersion: String = "",
         after: suspend (Category) -> Unit = {}, onDone: (error: String?) -> Unit = {},
