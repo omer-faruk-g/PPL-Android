@@ -3,10 +3,13 @@ package com.photonpulse.launcher
 import android.app.ActivityManager
 import android.content.Context
 import android.content.pm.PackageManager
+import android.hardware.display.DisplayManager
 import android.opengl.EGL14
 import android.opengl.EGLConfig
 import android.opengl.GLES20
 import android.os.Build
+import android.view.Display
+import com.movtery.zalithlauncher.setting.RendererSettings
 import com.photonpulse.core.device.DeviceProfile
 import com.photonpulse.core.device.DeviceProfiler
 import com.photonpulse.core.device.DeviceScan
@@ -31,6 +34,23 @@ object PplDevice {
     }
 
     fun profile(context: Context): DeviceProfile = DeviceProfiler.profile(scan(context))
+
+    /**
+     * 7.1.1: oyun penceresinin çalışacağı tazeleme hızı (Hz, yuvarlanmış; okunamazsa 0). "En yüksek tazeleme hızını
+     * iste" açıkken (varsayılan) VMActivity aynı çözünürlükteki en yüksek modu seçer; burada da aynı mod okunur.
+     * Motorun sunum sınırı bunu kullanır: glfwstub her zaman 60 Hz dediği için 120 Hz ekrana yalnızca 60 kare gidiyordu.
+     */
+    fun displayHz(context: Context): Int = runCatching {
+        val dm = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
+        val display = dm.getDisplay(Display.DEFAULT_DISPLAY) ?: return 0
+        val current = display.mode
+        val rate = if (RendererSettings.requestMaxRefreshRate.getValue()) {
+            display.supportedModes
+                .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
+                .maxOfOrNull { it.refreshRate } ?: current.refreshRate
+        } else current.refreshRate
+        Math.round(rate)
+    }.getOrDefault(0)
 
     /** FEATURE_VULKAN_HARDWARE_VERSION: (major << 22) | (minor << 12) | patch. */
     private fun vulkanVersion(pm: PackageManager): String {

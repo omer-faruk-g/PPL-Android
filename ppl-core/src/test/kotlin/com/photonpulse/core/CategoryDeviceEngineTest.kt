@@ -87,6 +87,11 @@ class CategoryDeviceEngineTest {
         assertEquals("zink", p["ppl.renderer"]); assertEquals("mali", p["ppl.gpu"]); assertEquals("true", p["ppl.android"])
         assertEquals("vulkan", Engine.launchProperties("opengles3", true, GpuVendor.ADRENO, true)["ppl.renderer"])
         assertEquals("unknown", Engine.launchProperties("plugin-x", false, GpuVendor.OTHER, false)["ppl.renderer"])
+        // 7.1.1: gerçek ekran Hz'i motora geçer; geçersiz/bilinmeyen değer hiç yazılmaz (motor GLFW'nin 60'ını kullanır)
+        assertEquals("120", Engine.launchProperties("opengles3", false, GpuVendor.ADRENO, false, 120)[Engine.DISPLAY_HZ])
+        assertFalse(Engine.DISPLAY_HZ in p)
+        assertFalse(Engine.DISPLAY_HZ in Engine.launchProperties("opengles3", false, GpuVendor.ADRENO, false, 0))
+        assertFalse(Engine.DISPLAY_HZ in Engine.launchProperties("opengles3", false, GpuVendor.ADRENO, false, 5000))
         val engineCrash = "[main/INFO]: ok\njava.lang.IllegalStateException: boom\n\tat com.hybridengine.core.Features.tick(Features.java:10)\n\tat net.minecraft.X.y(X.java:1)"
         val otherCrash = "java.lang.NullPointerException\n\tat net.fabricmc.Foo.bar(Foo.java:3)\n\tat com.hybridengine.core.Features.tick(Features.java:10)"
         val soFail = "java.lang.UnsatisfiedLinkError: dlopen failed: libengine.so not found"

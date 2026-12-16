@@ -117,7 +117,8 @@ jobs:
           grep -q "package: name='com.photonpulse.launcher.debug'" "$RUNNER_TEMP/badging.txt"
           ver="$(sed -n 's/^launcher_version_name=//p' ZalithLauncher/gradle.properties)"
           grep -q "versionName='$ver-debug'" "$RUNNER_TEMP/badging.txt"
-          unzip -l "$APK" | grep -q "assets/ppl/hybridengine-6.2.0.jar"
+          ev="$(sed -n 's/.*const val VERSION = "\(.*\)".*/\1/p' ppl-core/src/main/kotlin/com/photonpulse/core/engine/Engine.kt)"
+          unzip -l "$APK" | grep -q "assets/ppl/hybridengine-$ev.jar"
           echo "APK $(( $(stat -c %s "$APK") / 1048576 )) MB; yüklenmeyecek (ikili dosya kuralı)"
       - name: Derleme çıktısını sil
         if: always()

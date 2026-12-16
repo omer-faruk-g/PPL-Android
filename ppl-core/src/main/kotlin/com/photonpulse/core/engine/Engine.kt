@@ -7,7 +7,7 @@ import java.io.File
 
 /** HybridEngine'in APK içine gömülü evrensel jar'ı ile ilgili kurallar (ağ yok, saf dosya işi). */
 object Engine {
-    const val VERSION = "6.2.0"
+    const val VERSION = "7.1.1"
     const val JAR = "hybridengine-$VERSION.jar"
 
     /** Evrensel jar'ın adaptörleri (v4.0): 1.21.4, 1.21.7-1.21.8, 1.21.11, 26.4. */
@@ -59,7 +59,9 @@ object Engine {
      * Oyun JVM'ine geçen sistem özellikleri (mod tarafında com.hybridengine.core.MobileGate okur).
      * Bilinmeyen renderer "unknown" olarak geçer: mod o durumda render ölçeği gibi riskli özellikleri kapatır.
      */
-    fun launchProperties(rendererZlId: String?, vulkanBackend: Boolean, vendor: GpuVendor, safeMode: Boolean): Map<String, String> {
+    fun launchProperties(
+        rendererZlId: String?, vulkanBackend: Boolean, vendor: GpuVendor, safeMode: Boolean, displayHz: Int = 0,
+    ): Map<String, String> {
         val renderer = if (vulkanBackend) "vulkan" else RendererChoice.fromZlId(rendererZlId)?.pplName ?: "unknown"
         return linkedMapOf(
             "ppl.android" to "true",
@@ -67,8 +69,14 @@ object Engine {
             "ppl.gpu" to vendor.id,
             "ppl.safeMode" to safeMode.toString(),
             "ppl.client" to "Photon Pulse Launcher $VERSION",
-        )
+        ).apply {
+            // 7.1.1: glfwstub her zaman 60 Hz der; motorun sunum sınırı gerçek ekran hızını buradan alır (120/144 Hz).
+            if (displayHz in 30..1000) put(DISPLAY_HZ, displayHz.toString())
+        }
     }
+
+    /** Motorun okuduğu ekran tazeleme hızı özelliği (com.hybridengine.core.DisplayHz). */
+    const val DISPLAY_HZ = "hybridengine.displayHz"
 
     /**
      * Oyun günlüğünden motorun çöküşe yol açıp açmadığını kestirir: HybridEngine yığın izi, motor .so'sunun

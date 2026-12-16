@@ -3,7 +3,7 @@
 **Unofficial Modified Version** of [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) ·
 Zalith Launcher 2 tabanlı **resmi olmayan değiştirilmiş sürüm**.
 
-Photon Pulse Launcher (PPL) 6.6.0, masaüstü PPL'nin Android istemcisidir. Oyun başlatma, Java çalışma ortamı, LWJGL,
+Photon Pulse Launcher (PPL) 6.7.0, masaüstü PPL'nin Android istemcisidir. Oyun başlatma, Java çalışma ortamı, LWJGL,
 çiziciler (renderer) ve dokunmatik kontroller Zalith Launcher 2'den gelir; arayüz, kimlik ve PPL özellikleri yenidir.
 
 ## 🇹🇷 Türkçe
@@ -16,7 +16,8 @@ Photon Pulse Launcher (PPL) 6.6.0, masaüstü PPL'nin Android istemcisidir. Oyun
 - **Otomatik güncelleme (6.5.0):** yeni sürüm sitedeki canlı derleme sunucusundan alınır, SHA-256 parmak izi
   GitHub'dan doğrulanır, Android'in onay ekranıyla kurulur (Wi-Fi'de kendiliğinden indirir). Ayrıntı: ana depoda
   `docs/updater.md`.
-- **HybridEngine:** APK'ya gömülü `hybridengine-6.2.0.jar` (arm64 motoru içinde) yeni kategorilerde otomatik açılır.
+- **HybridEngine:** APK'ya gömülü `hybridengine-7.1.1.jar` (arm64 motoru içinde) yeni kategorilerde otomatik açılır.
+  Oyun, ekranın gerçek tazeleme hızını (`hybridengine.displayHz`, ör. 120 Hz) alır: sunum sınırı artık 60'ta kalmaz.
   Android'de güvenli kısıtlar: kare üretimi ve Hi-Z kapalı; çözünürlük ölçeği yalnız Vulkan ya da Zink'te. Motor
   yüzünden çöken kategori bir sonraki açılışta güvenli moda alınır.
 - **Karşılama:** 3 adım: tema (Sıcak Gün Işığı / Sakin Gece), donanım taraması (Adreno/Mali/PowerVR/Xclipse, Vulkan,
@@ -41,7 +42,7 @@ birim testlerini çalıştırır; APK yüklenmez.
 
 ## 🇬🇧 English
 
-PPL 6.6.0 is the Android client of Photon Pulse Launcher (from 6.5.0 it updates itself: the new APK comes from the
+PPL 6.7.0 is the Android client of Photon Pulse Launcher (from 6.5.0 it updates itself: the new APK comes from the
 website's live build server, its SHA-256 is checked against GitHub and Android's own install screen confirms it): categories with isolated game folders, one-tap
 Fabric + HybridEngine setup, a 3-step welcome with GPU/Vulkan detection, and the PPL Catalog market (mobile packs first,
 every file checked against SHA-512 and SHA-256). Game launching, the Java runtime, LWJGL, renderers and touch controls
