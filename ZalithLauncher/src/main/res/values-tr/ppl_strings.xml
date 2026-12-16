@@ -134,6 +134,9 @@
     <string name="ppl_update_permission">Sonraki ekranda PPL\'nin uygulama yüklemesine izin ver, sonra yeniden Kur\'a dokun.</string>
     <string name="ppl_update_key">v%1$s farklı bir anahtarla imzalanmış, bu yüzden bu uygulamanın üzerine kurulamaz. Dünyalarını yedekle, PPL\'yi kaldır ve yeni sürümü siteden kur.</string>
     <string name="ppl_update_failed">Güncelleme denetimi başarısız oldu. PPL daha sonra yeniden deneyecek.</string>
+    <string name="ppl_update_check">Güncellemeleri denetle</string>
+    <string name="ppl_update_checking">Güncellemeler denetleniyor…</string>
+    <string name="ppl_update_latest">PPL güncel (v%1$s).</string>
     <!-- 6.6: tüm Minecraft sürümleri -->
     <string name="ppl_mc_all">Tüm sürümler</string>
     <string name="ppl_mc_all_title">Tüm Minecraft sürümleri</string>

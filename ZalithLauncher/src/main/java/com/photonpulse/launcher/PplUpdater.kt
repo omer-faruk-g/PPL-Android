@@ -25,16 +25,21 @@ import java.io.File
 import kotlin.concurrent.thread
 
 /**
- * v6.5 otomatik güncelleme (mantık: ppl-core AppUpdate). Ana ekran açıldıkça en çok 6 saatte bir denetler.
+ * v6.5 otomatik güncelleme (mantık: ppl-core AppUpdate). Ana ekran açıldıkça en çok 15 dakikada bir denetler
+ * (6.7.1: önce 6 saatti; denetim ilk adımda tek küçük dosya okur, yeni sürüm yoksa orada biter). Başarısız arka plan
+ * denetimi bekleme süresini başlatmaz. Hakkında ekranındaki "Güncellemeleri denetle" aralığı yok sayar.
  * Wi-Fi gibi ölçülmeyen ağda yeni sürümü kendiliğinden hazırlar ve indirir; mobil veride indirme için dokunuş bekler.
  * Kurulum Android'in onay ekranıyla yapılır (sessiz kurulum Android'de yok). İndirilen APK'nın paket adı ve imza
  * anahtarı kurulu uygulamayla aynı değilse kurulum önerilmez: farklı anahtarla imzalı derleme üzerine kurulamaz.
  */
 object PplUpdater {
     private const val TAG = "PplUpdater"
-    private const val INTERVAL_MS = 6 * 3600 * 1000L
+    private const val INTERVAL_MS = 15 * 60 * 1000L
     private val _ui = MutableStateFlow<UpdateUi?>(null)
     val ui: StateFlow<UpdateUi?> = _ui.asStateFlow()
+    private val _note = MutableStateFlow("")
+    /** 6.7.1 Hakkında ekranı: "" | "checking" | "latest:<sürüm>" | "available:<sürüm>" | "failed". */
+    val note: StateFlow<String> = _note.asStateFlow()
     @Volatile private var running = false
     @Volatile private var apk: File? = null
     @Volatile private var dismissedVersion: String? = null
@@ -60,6 +65,7 @@ object PplUpdater {
             return
         }
         running = true
+        if (userAsked) _note.value = "checking"
         thread(name = "ppl-update", isDaemon = true) {
             try {
                 p.edit().putLong("lastCheck", System.currentTimeMillis()).apply()
@@ -70,10 +76,19 @@ object PplUpdater {
                     allowDownload = { userAsked || unmetered(app) },
                 )
                 Log.i(TAG, "${r.state} ${r.version?.name} ${r.reason} ${r.detail}")
+                _note.value = when (r.state) {
+                    UpdateState.LATEST -> "latest:${r.version?.name.orEmpty()}"
+                    UpdateState.FAILED -> "failed"
+                    else -> "available:${r.version?.name.orEmpty()}"
+                }
+                // başarısız arka plan denetimi bekleme süresini başlatmasın: bir sonraki açılışta yeniden denenir
+                if (r.state == UpdateState.FAILED) p.edit().remove("lastCheck").apply()
                 if (r.state == UpdateState.READY && r.apk != null) ready(app, r.version!!.name, r.apk!!)
                 else if (r.state == UpdateState.FAILED && !userAsked) _ui.value = null  // arka plan hatası sessiz; sonra yeniden
             } catch (t: Throwable) {
                 Log.w(TAG, "update check", t)
+                _note.value = "failed"
+                p.edit().remove("lastCheck").apply()
             } finally {
                 running = false
             }

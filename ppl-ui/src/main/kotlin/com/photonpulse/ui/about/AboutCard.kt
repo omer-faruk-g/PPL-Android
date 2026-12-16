@@ -36,7 +36,10 @@ object PplAboutLinks {
  * ZL2'nin kendi telif bildirimleri ve açık kaynak kütüphane listesi bu kartın altında aynen kalır.
  */
 @Composable
-fun PplAboutCard(version: String, commit: String, upstreamCommit: String, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
+fun PplAboutCard(
+    version: String, commit: String, upstreamCommit: String, onOpen: (String) -> Unit, modifier: Modifier = Modifier,
+    updateNote: String = "", onCheckUpdates: (() -> Unit)? = null,
+) {
     val s = LocalPplStrings.current
     val c = LocalPplColors.current
     GlassCard(modifier.fillMaxWidth()) {
@@ -59,6 +62,18 @@ fun PplAboutCard(version: String, commit: String, upstreamCommit: String, onOpen
         LinkRow("PojavLauncher", { onOpen(PplAboutLinks.POJAV) })
         LinkRow(s["ppl_about_license"], { onOpen(PplAboutLinks.GPL) })
         LinkRow(s["ppl_about_desktop"], { onOpen(PplAboutLinks.DESKTOP) })
+        if (onCheckUpdates != null) {
+            // 6.7.1: elle güncelleme denetimi (aralığı yok sayar) ve son sonucu
+            LinkRow(s["ppl_update_check"], onCheckUpdates)
+            val note = when {
+                updateNote == "checking" -> s["ppl_update_checking"]
+                updateNote.startsWith("latest:") -> s.fmt("ppl_update_latest", updateNote.substringAfter(':'))
+                updateNote.startsWith("available:") -> s.fmt("ppl_update_available", updateNote.substringAfter(':'))
+                updateNote == "failed" -> s["ppl_update_failed"]
+                else -> ""
+            }
+            if (note.isNotEmpty()) Text(note, color = c.textMuted, fontSize = 13.sp, lineHeight = 18.sp)
+        }
     }
 }
 

@@ -106,6 +106,7 @@ class AppUpdateTest {
         assertEquals(UpdateState.READY, r.state)
         assertEquals(listOf("${ep.bridge}/build {\"platform\":\"android\"} https://omer-faruk-g.github.io"), f.posts)
         assertTrue(UpdateState.BUILDING in seen && UpdateState.DOWNLOADING in seen)
+        assertEquals(UpdateState.AVAILABLE, seen.first())  // 6.7.1: önce "güncelleme var" söylenir
     }
 
     @Test fun meteredNetworkStopsAtAvailable() {

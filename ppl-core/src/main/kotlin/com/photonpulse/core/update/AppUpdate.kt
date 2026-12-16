@@ -210,6 +210,8 @@ object AppUpdate {
             UpdateStatus(UpdateState.FAILED, v, reason = reason, detail = detail).also(report)
         val main = versionAt(net, ep, "main") ?: return fail("network", "sürüm denetlenemedi")
         if (main.code <= current) return UpdateStatus(UpdateState.LATEST, main).also(report)
+        // 6.7.1: yeni sürüm main'de görünür görünmez kullanıcıya söylenir (derleme/indirme sonra gelir).
+        report(UpdateStatus(UpdateState.AVAILABLE, main))
 
         // Zaten indirilmiş ve doğrulanmış mı?
         readyApk(dir, current)?.let { (v, apk) ->

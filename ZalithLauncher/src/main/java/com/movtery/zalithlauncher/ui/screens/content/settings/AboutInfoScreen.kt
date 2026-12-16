@@ -38,6 +38,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -99,6 +101,8 @@ fun AboutInfoScreen(
         ) {
             // PPL: Photon Pulse kimliği, GPL-3.0 kaynak bağlantısı ve Zalith Launcher 2 atfı (aşağıdaki Zalith kartları korunur)
             animatedItem { ctx ->
+                val pplContext = androidx.compose.ui.platform.LocalContext.current
+                val updateNote by com.photonpulse.launcher.PplUpdater.note.collectAsState()
                 com.photonpulse.launcher.PplRoot(com.movtery.zalithlauncher.setting.enums.isLauncherInDarkTheme()) {
                     com.photonpulse.ui.about.PplAboutCard(
                         version = BuildConfig.VERSION_NAME,
@@ -106,6 +110,8 @@ fun AboutInfoScreen(
                         upstreamCommit = "a82ffd6",
                         onOpen = openLink,
                         modifier = Modifier.animated(ctx).padding(bottom = 12.dp),
+                        updateNote = updateNote,
+                        onCheckUpdates = { com.photonpulse.launcher.PplUpdater.maybeCheck(pplContext, userAsked = true) },
                     )
                 }
             }

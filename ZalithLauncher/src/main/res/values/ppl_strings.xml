@@ -134,6 +134,9 @@
     <string name="ppl_update_permission">Allow installs from PPL on the next screen, then tap Install again.</string>
     <string name="ppl_update_key">v%1$s is signed with a different key, so it can not install over this app. Back up your worlds, uninstall PPL and install the new version from the website.</string>
     <string name="ppl_update_failed">The update check failed. PPL will try again later.</string>
+    <string name="ppl_update_check">Check for updates</string>
+    <string name="ppl_update_checking">Checking for updates…</string>
+    <string name="ppl_update_latest">PPL is up to date (v%1$s).</string>
     <!-- 6.6: tüm Minecraft sürümleri -->
     <string name="ppl_mc_all">All versions</string>
     <string name="ppl_mc_all_title">Every Minecraft version</string>
