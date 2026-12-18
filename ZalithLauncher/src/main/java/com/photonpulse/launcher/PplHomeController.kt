@@ -227,8 +227,20 @@ class PplHomeController private constructor(private val app: Context) {
             engineStatusKey = s.engineStatus[c.id] ?: if (c.engine) "ppl_engine_active" else "ppl_engine_off",
             rendererLabel = renderer, ramMb = runCatching { v?.getRamAllocation(app) ?: 0 }.getOrDefault(0),
             safeMode = c.safeMode, catalogName = if (c.catalogId.isNotEmpty()) c.name else "",
+            benchable = PplBench.benchable(v),
         )
     }
 
     fun deviceLine() = prefs.deviceLine
+
+    /** Uygulamaya dönüşte bekleyen FPS testinin sonucunu toplar ve banner'da gösterir. */
+    fun collectBench(strings: PplStrings) {
+        scope.launch {
+            val msg = withContext(Dispatchers.IO) {
+                runCatching { PplBench.collect(strings) { name -> VersionsManager.versions.value.firstOrNull { it.getVersionName() == name } } }
+                    .onFailure { Logger.error(PplAndroid.TAG, "FPS testi sonucu okunamadi", it) }.getOrNull()
+            } ?: return@launch
+            _state.update { it.copy(banner = msg) }
+        }
+    }
 }

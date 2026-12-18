@@ -152,4 +152,13 @@
     <string name="ppl_mc_retry">Try again</string>
     <string name="ppl_mc_vanilla_tag">without HybridEngine</string>
     <string name="ppl_mc_no_engine">HybridEngine is not available for %1$s. This version runs without HybridEngine (with Fabric when Fabric supports it, otherwise plain Minecraft).</string>
+    <!-- Tek dokunuşla FPS testi (PPL Bench) -->
+    <string name="ppl_home_fps_test">FPS test</string>
+    <string name="ppl_bench_starting">FPS test: a test world is created and the camera flies a fixed route for 60 s (about 2 minutes in total). Do not touch the screen. The game closes by itself.</string>
+    <string name="ppl_bench_unsupported">The FPS test needs a prepared Minecraft 1.21.7 or 1.21.8 category with Fabric.</string>
+    <string name="ppl_bench_missing">This build of the app does not include the FPS test module.</string>
+    <string name="ppl_bench_failed">The FPS test did not finish (the game closed before the result was written). Try again and do not touch the screen.</string>
+    <string name="ppl_bench_result_first">FPS test: average %1$s FPS, 1%% low %2$s FPS. First record on this device: the next version will be compared with it.</string>
+    <string name="ppl_bench_result_gain">FPS test: average %1$s FPS, 1%% low %2$s FPS. %3$s compared with the previous version (%4$s: %5$s FPS).</string>
+    <string name="ppl_bench_result_drop">FPS test: average %1$s FPS, 1%% low %2$s FPS. %3$s compared with the previous version (%4$s: %5$s FPS). FPS dropped more than 3%%: this version should not ship like this.</string>
 </resources>

@@ -31,6 +31,8 @@ val defaultOAuthClientID = project.findProperty("oauth_client_id") as? String
 // PPL: imza anahtarları depoda değildir (ikili dosya yasağı). Hata ayıklama anahtarı tools/make_debug_keystore.sh ile üretilir;
 // sürüm anahtarı PPL_KEYSTORE / PPL_STORE_PASSWORD / PPL_KEY_ALIAS / PPL_KEY_PASSWORD ortam değişkenlerinden gelir.
 val pplEngineSha256 = (System.getenv("PPL_ENGINE_SHA256") ?: (project.findProperty("ppl_engine_sha256") as? String)).orEmpty()
+// PPL Bench (FPS testi) jar'ı: build_engine_jar.sh ana depodaki bench/ klasöründen derler; yoksa uygulamada test düğmesi uyarı verir.
+val pplBenchSha256 = (System.getenv("PPL_BENCH_SHA256") ?: (project.findProperty("ppl_bench_sha256") as? String)).orEmpty()
 val defaultCurseForgeApiKey = project.findProperty("curseforge_api_key") as? String
 
 val projectArch: String = System.getProperty("arch", "all")
@@ -250,6 +252,7 @@ android {
         versionName = launcherVersionName
         manifestPlaceholders["launcher_name"] = launcherAPPName
         buildConfigField("String", "PPL_ENGINE_SHA256", "\"$pplEngineSha256\"")
+        buildConfigField("String", "PPL_BENCH_SHA256", "\"$pplBenchSha256\"")
     }
 
     buildTypes {

@@ -186,6 +186,8 @@ private fun CategoryCard(cat: CategoryUi, busy: Boolean, mc: String, onMc: (Stri
                     PplButtonStyle.Ghost, enabled = !busy, height = 40.dp)
                 if (cat.safeMode) PplButton(s["ppl_home_clear_safe"], { actions.clearSafeMode() }, Modifier.weight(1f), null,
                     PplButtonStyle.Ghost, enabled = !busy, height = 40.dp)
+                else if (cat.benchable) PplButton(s["ppl_home_fps_test"], { actions.fpsTest() }, Modifier.weight(1f), PplIcons.Chip,
+                    PplButtonStyle.Ghost, enabled = !busy, height = 40.dp)
             }
         }
     }

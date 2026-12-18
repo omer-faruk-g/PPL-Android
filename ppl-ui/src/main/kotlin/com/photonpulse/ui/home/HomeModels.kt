@@ -17,6 +17,8 @@ data class CategoryUi(
     val ramMb: Int = 0,
     val safeMode: Boolean = false,
     val catalogName: String = "",
+    /** Tek dokunuşla FPS testi yapılabilir (Fabric'li 1.21.7-1.21.8). */
+    val benchable: Boolean = false,
 )
 
 /**
@@ -60,4 +62,6 @@ interface HomeActions {
     fun dismissUpdate() {}
     /** 6.6: Mojang sürüm listesini (yeniden) yükler. */
     fun loadMcVersions() {}
+    /** Sabit sahnede 60 s FPS ölçümü; sonuç önceki sürümün kaydıyla karşılaştırılır. */
+    fun fpsTest() {}
 }

@@ -51,6 +51,20 @@ unzip -l "$JAR" | grep -q "natives/android-arm64/libengine.so" || { echo "jar'da
 DST="$ROOT/ZalithLauncher/build/pplAssets/ppl"
 mkdir -p "$DST"
 cp "$JAR" "$DST/"
+
+# 4) PPL Bench (tek dokunuşla FPS testi): ana deponun bench/ klasörü varsa derlenir ve APK'ya pplbench.jar olarak girer.
+#    Eski ana depo sürümlerinde bench/ yoktur: o zaman uygulama "FPS testi modülü yok" der.
+rm -f "$DST/pplbench.jar"
+if [[ -f "$WORK/bench/build.gradle" ]]; then
+  (cd "$WORK/bench" && gradle --no-daemon -q build)
+  BJAR="$(ls "$WORK"/bench/build/libs/pplbench-*.jar | grep -E 'pplbench-[0-9.]+\.jar$' | head -1)"
+  cp "$BJAR" "$DST/pplbench.jar"
+  echo "bench: $DST/pplbench.jar ($(( $(stat -c %s "$BJAR") / 1024 )) KB)"
+  echo "PPL_BENCH_SHA256=$(sha256sum "$DST/pplbench.jar" | cut -d' ' -f1)"
+else
+  echo "bench: ana depoda bench/ yok, FPS testi modülü APK'ya girmeyecek"
+fi
+
 SHA="$(sha256sum "$DST/hybridengine-$VERSION.jar" | cut -d' ' -f1)"
 echo "jar: $DST/hybridengine-$VERSION.jar ($(( $(stat -c %s "$JAR") / 1024 )) KB)"
 echo "PPL_ENGINE_SHA256=$SHA"

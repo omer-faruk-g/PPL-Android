@@ -52,6 +52,7 @@ fun PplHomeRoute(
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
             ctl.reload()
             ctl.checkLastLaunch(strings)
+            ctl.collectBench(strings)  // tek dokunuşla FPS testi
             PplUpdater.maybeCheck(context)  // v6.5: en çok 6 saatte bir
         }
         PplBackdrop {
@@ -97,6 +98,22 @@ private fun Home(
         override fun updateAction() = PplUpdater.action(context)
         override fun dismissUpdate() = PplUpdater.dismiss()
         override fun loadMcVersions() = ctl.loadMcVersions()
+        override fun fpsTest() {
+            val c = sel ?: return
+            val v = ctl.versionOf(c)
+            when {
+                v == null -> ctl.banner(strings["ppl_home_not_ready"])
+                account == null -> { ctl.banner(strings["ppl_home_need_account"]); toAccounts() }
+                else -> {
+                    val err = PplBench.prepare(context, c, v)
+                    if (err != null) { ctl.banner(strings[err]); return }
+                    ctl.banner(strings["ppl_bench_starting"])
+                    VersionsManager.saveCurrentVersion(v.getVersionName())
+                    ctl.beforeLaunch(c, v)
+                    onLaunchGame(v)
+                }
+            }
+        }
         override fun play() {
             val c = sel ?: return
             val v = ctl.versionOf(c)
@@ -104,6 +121,7 @@ private fun Home(
                 v == null -> ctl.banner(strings["ppl_home_not_ready"])
                 account == null -> { ctl.banner(strings["ppl_home_need_account"]); toAccounts() }
                 else -> {
+                    PplBench.cancel(v)
                     VersionsManager.saveCurrentVersion(v.getVersionName())
                     ctl.beforeLaunch(c, v)
                     onLaunchGame(v)

@@ -10,6 +10,7 @@ object PplLaunch {
         val ctx = GlobalContext
         val cat = PplHomeController.get(ctx).state.value.store.categories.firstOrNull { it.versionName == version.getVersionName() }
         // Vulkan arka ucunu mod kendisi algılar (GraphicsBackendDetector); burada yalnız renderer ve cihaz bilgisi geçer.
-        Engine.launchProperties(rendererId, false, PplPrefs(ctx).gpuVendor, cat?.safeMode == true, PplDevice.displayHz(ctx))
+        Engine.launchProperties(rendererId, false, PplPrefs(ctx).gpuVendor, cat?.safeMode == true, PplDevice.displayHz(ctx)) +
+            PplBench.launchProperties(version)  // tek dokunuşla FPS testi bekliyorsa
     }.getOrDefault(emptyMap())
 }

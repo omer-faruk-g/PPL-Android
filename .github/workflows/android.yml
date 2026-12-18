@@ -71,6 +71,7 @@ jobs:
           set -o pipefail
           bash tools/build_engine_jar.sh | tee "$RUNNER_TEMP/engine.log"
           grep '^PPL_ENGINE_SHA256=' "$RUNNER_TEMP/engine.log" | tail -1 >> "$GITHUB_ENV"
+          grep '^PPL_BENCH_SHA256=' "$RUNNER_TEMP/engine.log" | tail -1 >> "$GITHUB_ENV" || true
         env:
           PPL_REF: ${{ inputs.ppl_ref }}
       - name: Rust (PetLib)
