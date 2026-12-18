@@ -43,10 +43,11 @@ class McVersionsTest {
         assertEquals(listOf("1.21.8", "1.8.9"), McVersions.filter(all, setOf(Kind.RELEASE), "1.8").map { it.id })
     }
 
-    @Test fun engineOnlyOnAdapterVersions() {
+    @Test fun engineOnFabricVersions() {
         assertTrue(all.first { it.id == "1.21.8" }.engine)
         assertTrue(all.first { it.id == "26.4" }.engine)
-        assertFalse(all.first { it.id == "1.20.1" }.engine)
+        assertTrue(all.first { it.id == "1.20.1" }.engine)  // motor 7.2: HybridEngine Lite
+        assertFalse(all.first { it.id == "1.8.9" }.engine)  // Android'de Legacy Fabric yok
         assertFalse(all.first { it.id == "b1.7.3" }.engine)
     }
 

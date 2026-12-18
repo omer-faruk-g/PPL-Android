@@ -66,8 +66,10 @@ fun McVersionPicker(mc: String, onMc: (String) -> Unit, list: McListUi, onLoad: 
         PplMcChoices.forEach { v -> PplChip(v, v == mc, { onMc(v) }) }
     }
     Spacer(Modifier.height(12.dp))
-    if (Engine.supportsMc(mc)) {
+    if (Engine.fullMc(mc)) {
         IconTextRow(PplIcons.Engine, s[engineNoteKey], tint = c.sageInk)
+    } else if (Engine.liteMc(mc)) {
+        IconTextRow(PplIcons.Engine, s.fmt("ppl_mc_engine_lite", mc), tint = c.sageInk)
     } else {
         IconTextRow(PplIcons.Info, s.fmt("ppl_mc_no_engine", mc), tint = c.terracottaInk)
     }

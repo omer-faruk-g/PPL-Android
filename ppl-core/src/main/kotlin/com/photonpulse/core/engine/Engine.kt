@@ -7,16 +7,34 @@ import java.io.File
 
 /** HybridEngine'in APK içine gömülü evrensel jar'ı ile ilgili kurallar (ağ yok, saf dosya işi). */
 object Engine {
-    const val VERSION = "7.1.2"
+    const val VERSION = "7.2.0"
     const val JAR = "hybridengine-$VERSION.jar"
 
-    /** Evrensel jar'ın adaptörleri (v4.0): 1.21.4, 1.21.7-1.21.8, 1.21.11, 26.4. */
+    /** Evrensel jar'ın tam adaptörleri (v4.0): 1.21.4, 1.21.7-1.21.8, 1.21.11, 26.4 (hızlı seçimler de bunlar). */
     val SUPPORTED_MC = setOf("1.21.4", "1.21.7", "1.21.8", "1.21.11", "26.4")
 
     fun supports(mc: String, loader: String) = loader == "fabric" && supportsMc(mc)
 
-    /** 6.6: Sürüm HybridEngine'i taşıyabilir mi (Fabric gerekir). Diğer tüm sürümler motor olmadan oynanır. */
-    fun supportsMc(mc: String) = mc in SUPPORTED_MC
+    /**
+     * 6.8 (motor 7.2): Sürüm HybridEngine'i taşıyabilir mi (Fabric gerekir). Tam adaptörlü sürümlere ek olarak her
+     * Fabric sürümü (1.14+) HybridEngine Lite ile çalışır. Android'de Legacy Fabric yok: 1.14 öncesi motorsuz.
+     */
+    fun supportsMc(mc: String) = fullMc(mc) || liteMc(mc)
+
+    /** Çizim özellikleri (render ölçeği, kare üretimi, Hi-Z, oyuncu LOD) olan tam adaptör. */
+    fun fullMc(mc: String) = mc in SUPPORTED_MC
+
+    /** HybridEngine Lite: 1.14+ sayısal sürüm (ön sürüm eki "-rc1" yok sayılır; "25w14a" gibi snapshot'lar hayır). */
+    fun liteMc(mc: String): Boolean {
+        val base = mc.substringBefore('-').substringBefore('+')
+        if (base.isEmpty() || base.any { !it.isDigit() && it != '.' } || fullMc(base)) return false
+        val p = base.split('.').map { it.toIntOrNull() ?: 0 }
+        val major = p.getOrElse(0) { 0 }
+        return major >= 26 || (major == 1 && p.getOrElse(1) { 0 } >= 14)
+    }
+
+    /** HybridEngine'li profil en az Java 21 ister (mod Java 21 ile derlenir; Mojang 1.20.4 ve öncesine 8/16/17 verir). */
+    fun minJava(mojangMajor: Int) = maxOf(mojangMajor, 21)
 
     sealed interface InstallResult {
         data object Installed : InstallResult
