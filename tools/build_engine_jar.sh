@@ -7,8 +7,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PPL_REPO="${PPL_REPO:-https://github.com/omer-faruk-g/Photon-Pulse-Launcher.git}"
-# Ana depoda HybridEngine 7.1.2 olan commit (FPS kilidi düzeltmesi). Engine.VERSION ile birlikte güncelle.
-PPL_REF_DEFAULT="fd81bd3566bd3196c6ff440fb4592dc8cbbbb6aa"
+# Ana depoda HybridEngine 7.1.2 + PPL Bench (FPS testi, bench/) olan commit. Engine.VERSION ile birlikte güncelle.
+PPL_REF_DEFAULT="eb3ea1884e5895ab264a60c044209c091662c2e4"
 PPL_REF="${PPL_REF:-$PPL_REF_DEFAULT}"
 WORK="${PPL_WORK:-$ROOT/third_party/ppl-main}"
 VERSION="$(sed -n 's/.*const val VERSION = "\(.*\)".*/\1/p' "$ROOT/ppl-core/src/main/kotlin/com/photonpulse/core/engine/Engine.kt")"
