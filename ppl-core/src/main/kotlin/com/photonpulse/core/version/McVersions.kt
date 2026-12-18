@@ -3,8 +3,8 @@ package com.photonpulse.core.version
 import com.photonpulse.core.engine.Engine
 
 /**
- * 6.6: Mojang listesindeki TÜM Minecraft sürümleri (en eski alfadan en yeniye). HybridEngine yalnız
- * [Engine.SUPPORTED_MC] sürümlerinde çalışır; diğerleri HybridEngine'siz (Fabric varsa Fabric ile, yoksa saf) açılır.
+ * 6.6: Mojang listesindeki TÜM Minecraft sürümleri (en eski alfadan en yeniye). 6.8: HybridEngine her Fabric sürümünde
+ * (1.14+; [Engine.SUPPORTED_MC] tam, diğerleri Lite); 1.14 öncesi HybridEngine'siz saf açılır.
  */
 object McVersions {
     /** release | snapshot | old (beta/alfa). Nisan şakası ve bilinmeyen türler snapshot sayılır. */

@@ -151,7 +151,8 @@
     <string name="ppl_mc_error">Could not load the version list: %1$s</string>
     <string name="ppl_mc_retry">Try again</string>
     <string name="ppl_mc_vanilla_tag">without HybridEngine</string>
-    <string name="ppl_mc_no_engine">HybridEngine is not available for %1$s. This version runs without HybridEngine (with Fabric when Fabric supports it, otherwise plain Minecraft).</string>
+    <string name="ppl_mc_engine_lite">%1$s: HybridEngine Lite (engine, HUD, quick commands, analysis). Rendering features only on 1.21.4, 1.21.7-1.21.8, 1.21.11 and 26.4. The game runs on Java 21.</string>
+    <string name="ppl_mc_no_engine">HybridEngine is not available for %1$s (Fabric does not exist before 1.14 on Android). This version runs as plain Minecraft.</string>
     <!-- Tek dokunuşla FPS testi (PPL Bench) -->
     <string name="ppl_home_fps_test">FPS test</string>
     <string name="ppl_bench_starting">FPS test: a test world is created and the camera flies a fixed route for 60 s (about 2 minutes in total). Do not touch the screen. The game closes by itself.</string>

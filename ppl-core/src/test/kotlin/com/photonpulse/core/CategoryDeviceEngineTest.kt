@@ -76,10 +76,18 @@ class CategoryDeviceEngineTest {
         assertEquals(Engine.InstallResult.Installed, Engine.install(jar, sha, game, "1.21.8", "fabric"))
         assertTrue(File(game, "mods/${Engine.JAR}").isFile); assertTrue(File(game, "mods/.ppl_old/hybridengine-5.1.0.jar").isFile)
         assertEquals(Engine.InstallResult.AlreadyCurrent, Engine.install(jar, sha, game, "1.21.8", "fabric"))
-        assertEquals(Engine.InstallResult.Skipped("ppl_engine_mc_unsupported"), Engine.install(jar, sha, game, "1.20.1", "fabric"))
+        assertEquals(Engine.InstallResult.Skipped("ppl_engine_mc_unsupported"), Engine.install(jar, sha, game, "1.12.2", "fabric"))
         assertEquals(Engine.InstallResult.Skipped("ppl_engine_needs_fabric"), Engine.install(jar, sha, game, "1.21.8", "vanilla"))
         assertEquals(Engine.InstallResult.Skipped("ppl_engine_corrupt"), Engine.install(jar, "0".repeat(64), game, "26.4", "fabric"))
         assertTrue(Engine.disable(game)); assertFalse(File(game, "mods/${Engine.JAR}").exists())
+    }
+
+    @Test fun engineLiteVersions() {
+        assertTrue(Engine.fullMc("1.21.8") && Engine.fullMc("26.4") && !Engine.fullMc("1.21.5"))
+        assertTrue(Engine.liteMc("1.21.5") && Engine.liteMc("1.16.5") && Engine.liteMc("1.14") && Engine.liteMc("26.1") && Engine.liteMc("1.20.1-rc1"))
+        assertFalse(Engine.liteMc("1.21.8") || Engine.liteMc("1.12.2") || Engine.liteMc("1.8.9") || Engine.liteMc("25w14a") || Engine.liteMc("b1.7.3") || Engine.liteMc(""))
+        assertTrue(Engine.supportsMc("1.18.2") && !Engine.supportsMc("1.13.2"))
+        assertEquals(21, Engine.minJava(8)); assertEquals(21, Engine.minJava(17)); assertEquals(25, Engine.minJava(25))
     }
 
     @Test fun launchPropsAndCrashScan() {

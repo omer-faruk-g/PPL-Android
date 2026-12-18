@@ -376,10 +376,14 @@ class GameLauncher(
         if (GameSettings.autoPickJavaRuntime.getValue()) {
             val loaderInfo = version.getVersionInfo()?.primaryLoader
             //开启了自动选择，根据游戏需求的版本做选择
-            val targetJavaVersion = when (loaderInfo?.loader) {
+            val mojangJava = when (loaderInfo?.loader) {
                 ModLoader.BABRIC -> 17 //Babric 推荐使用 17
                 else -> gameManifest.javaVersion?.majorVersion ?: 8
             }
+            // PPL (motor 7.2): HybridEngine Lite 1.14+ her Fabric sürümünde; mod Java 21 ister (Mojang 1.20.4 ve öncesine 8/16/17 verir).
+            val hasEngine = java.io.File(version.getGameDir(), "mods").listFiles()
+                ?.any { it.name.startsWith("hybridengine") && it.name.endsWith(".jar") } == true
+            val targetJavaVersion = if (hasEngine) com.photonpulse.core.engine.Engine.minJava(mojangJava) else mojangJava
             if (pickedRuntime.javaVersion == 0 || pickedRuntime.javaVersion < targetJavaVersion) {
                 val runtime0 = RuntimesManager.getNearestJreName(targetJavaVersion)
                 if (runtime0 != null) {

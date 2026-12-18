@@ -151,7 +151,8 @@
     <string name="ppl_mc_error">Sürüm listesi alınamadı: %1$s</string>
     <string name="ppl_mc_retry">Tekrar dene</string>
     <string name="ppl_mc_vanilla_tag">HybridEngine\'siz</string>
-    <string name="ppl_mc_no_engine">%1$s için HybridEngine yok. Bu sürüm HybridEngine olmadan açılır (Fabric destekliyorsa Fabric ile, yoksa saf Minecraft).</string>
+    <string name="ppl_mc_engine_lite">%1$s: HybridEngine Lite (motor, HUD, kısa komutlar, analiz). Çizim özellikleri yalnızca 1.21.4, 1.21.7-1.21.8, 1.21.11 ve 26.4\'te. Oyun Java 21 ile açılır.</string>
+    <string name="ppl_mc_no_engine">%1$s için HybridEngine yok (Fabric 1.14 öncesinde Android\'de yok). Bu sürüm saf Minecraft olarak açılır.</string>
     <!-- Tek dokunuşla FPS testi (PPL Bench) -->
     <string name="ppl_home_fps_test">FPS testi</string>
     <string name="ppl_bench_starting">FPS testi: bir test dünyası kurulur ve kamera 60 sn sabit bir yolda uçar (toplam yaklaşık 2 dakika). Ekrana dokunmayın. Oyun kendiliğinden kapanır.</string>
