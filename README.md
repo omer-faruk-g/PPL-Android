@@ -3,7 +3,7 @@
 **Unofficial Modified Version** of [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) ·
 Zalith Launcher 2 tabanlı **resmi olmayan değiştirilmiş sürüm**.
 
-Photon Pulse Launcher (PPL) 6.7.2, masaüstü PPL'nin Android istemcisidir. Oyun başlatma, Java çalışma ortamı, LWJGL,
+Photon Pulse Launcher (PPL) 6.9.0, masaüstü PPL'nin Android istemcisidir. Oyun başlatma, Java çalışma ortamı, LWJGL,
 çiziciler (renderer) ve dokunmatik kontroller Zalith Launcher 2'den gelir; arayüz, kimlik ve PPL özellikleri yenidir.
 
 ## 🇹🇷 Türkçe
@@ -24,8 +24,11 @@ Photon Pulse Launcher (PPL) 6.7.2, masaüstü PPL'nin Android istemcisidir. Oyun
   RAM → önerilen çizici ve bellek), ilk kategori.
 - **Katalog Pazarı:** [PPL-Catalog](https://github.com/omer-faruk-g/PPL-Catalog) listesi; "Mobil için" (mobile, lowend)
   paketler önde. Kur: manifest SHA-256'sı listeyle, her mod dosyası boyut + SHA-1 + SHA-512 + SHA-256 ile doğrulanır.
-- **Hesaplar:** Yerel (çevrimdışı) hesap hazır. Microsoft girişi için kendi Azure uygulama kimliğin gerekir
-  (`OAUTH_CLIENT_ID`); Zalith'in kimliği kullanılmaz.
+- **Forge / NeoForge ve mod arama (6.9.0):** "Hazırla" ekranında Fabric yanında Forge (1.12.2+) ve NeoForge (1.20.1+)
+  seçilebilir; Zalith'in kendi kurucusu kullanılır, HybridEngine bu kategorilerde kapalı kalır. Ana ekranda Katalog'un
+  yanında "Mod ara" Modrinth / CurseForge arama ekranını seçili kategori için açar.
+- **Hesaplar:** Yerel (çevrimdışı) hesap hazır. Microsoft girişi masaüstü PPL ile aynı Azure uygulama kimliğini kullanır:
+  CI'da depo değişkeni `PPL_MS_CLIENT_ID` (ya da gizli `OAUTH_CLIENT_ID`) derlemeye girer. Zalith'in kimliği kullanılmaz.
 
 ### Derleme
 
@@ -42,10 +45,12 @@ birim testlerini çalıştırır; APK yüklenmez.
 
 ## 🇬🇧 English
 
-PPL 6.7.2 is the Android client of Photon Pulse Launcher (from 6.5.0 it updates itself: the new APK comes from the
+PPL 6.9.0 is the Android client of Photon Pulse Launcher (from 6.5.0 it updates itself: the new APK comes from the
 website's live build server, its SHA-256 is checked against GitHub and Android's own install screen confirms it): categories with isolated game folders, one-tap
 Fabric + HybridEngine setup, a 3-step welcome with GPU/Vulkan detection, and the PPL Catalog market (mobile packs first,
-every file checked against SHA-512 and SHA-256). Game launching, the Java runtime, LWJGL, renderers and touch controls
+every file checked against SHA-512 and SHA-256). 6.9.0 adds Forge / NeoForge categories (Zalith's own installer,
+HybridEngine stays off there), a "Find mods" button next to the Catalog (Modrinth / CurseForge search for the selected
+category) and Microsoft sign-in with the same Azure app ID as desktop PPL (repository variable `PPL_MS_CLIENT_ID`). Game launching, the Java runtime, LWJGL, renderers and touch controls
 come from Zalith Launcher 2. No binaries are stored in this repository; see "Derleme" above.
 
 ## Lisans ve atıf / License and attribution

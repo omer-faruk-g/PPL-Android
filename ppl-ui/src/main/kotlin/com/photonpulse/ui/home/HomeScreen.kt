@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.photonpulse.core.version.Loaders
 import com.photonpulse.ui.common.GlassCard
 import com.photonpulse.ui.common.IconTextRow
 import com.photonpulse.ui.common.InfoRow
@@ -61,7 +62,10 @@ val PplMcChoices = listOf("1.21.8", "1.21.11", "26.4", "1.21.4")
  * cihaz kartı ve büyük Oyna düğmesi. Hazırlanmamış kategoride Oyna yerine "Hazırla" (Fabric + HybridEngine tek dokunuş).
  */
 @Composable
-fun PplHomeScreen(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier, initialMc: String = PplMcChoices.first()) {
+fun PplHomeScreen(
+    ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifier, initialMc: String = PplMcChoices.first(),
+    initialLoader: String = Loaders.FABRIC,
+) {
     val s = LocalPplStrings.current
     val c = LocalPplColors.current
     var adding by remember { mutableStateOf(false) }
@@ -80,13 +84,22 @@ fun PplHomeScreen(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifie
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             val sel = ui.selected
             var mc by remember(sel?.id) { mutableStateOf(initialMc) }
+            var loader by remember(sel?.id) { mutableStateOf(Loaders.normalize(initialMc, initialLoader)) }
             AnimatedContent(sel, Modifier.weight(1.45f).fillMaxHeight(), transitionSpec = {
                 fadeIn(tween(150)) togetherWith fadeOut(tween(150))
             }, label = "category") { cat ->
-                if (cat != null) CategoryCard(cat, ui.busy != null, mc, { mc = it }, ui.mcList, actions, onDelete = { confirmDelete = cat })
+                if (cat != null) CategoryCard(cat, ui.busy != null, mc, { mc = it; loader = Loaders.normalize(it, loader) }, loader, { loader = it },
+                    ui.mcList, actions, onDelete = { confirmDelete = cat })
             }
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 AccountCard(ui.accountName, ui.deviceLine, actions)
+                // 6.9: Katalog ve Modrinth/CurseForge arama yan yana (mod arama seçili kategoriye kurar).
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PplButton(s["ppl_home_catalog"], { actions.openCatalog() }, Modifier.weight(1f), PplIcons.Catalog,
+                        PplButtonStyle.Ghost, enabled = ui.busy == null, height = 44.dp)
+                    PplButton(s["ppl_home_mod_search"], { actions.openModSearch() }, Modifier.weight(1f), PplIcons.Search,
+                        PplButtonStyle.Ghost, enabled = ui.busy == null && sel?.ready == true, height = 44.dp)
+                }
                 Spacer(Modifier.weight(1f))
                 ui.busy?.let { b ->
                     Text(b.label, color = c.textMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -95,7 +108,7 @@ fun PplHomeScreen(ui: HomeUi, actions: HomeActions, modifier: Modifier = Modifie
                 val ready = sel?.ready == true
                 PplButton(
                     text = if (ready) s["ppl_home_play"] else s["ppl_home_prepare"],
-                    onClick = { if (ready) actions.play() else actions.prepare(mc) },
+                    onClick = { if (ready) actions.play() else actions.prepare(mc, Loaders.normalize(mc, loader)) },
                     icon = if (ready) PplIcons.Play else PplIcons.Download,
                     style = if (ready) PplButtonStyle.Primary else PplButtonStyle.Warm,
                     enabled = sel != null && ui.busy == null,
@@ -130,7 +143,10 @@ private fun CategoryBar(ui: HomeUi, actions: HomeActions, onAdd: () -> Unit) {
 }
 
 @Composable
-private fun CategoryCard(cat: CategoryUi, busy: Boolean, mc: String, onMc: (String) -> Unit, mcList: McListUi, actions: HomeActions, onDelete: () -> Unit) {
+private fun CategoryCard(
+    cat: CategoryUi, busy: Boolean, mc: String, onMc: (String) -> Unit, loader: String, onLoader: (String) -> Unit,
+    mcList: McListUi, actions: HomeActions, onDelete: () -> Unit,
+) {
     val s = LocalPplStrings.current
     val c = LocalPplColors.current
     GlassCard(Modifier.fillMaxSize(), padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 14.dp)) {
@@ -159,7 +175,7 @@ private fun CategoryCard(cat: CategoryUi, busy: Boolean, mc: String, onMc: (Stri
                 Spacer(Modifier.height(12.dp))
                 SectionLabel(s["ppl_home_pick_version"])
                 Spacer(Modifier.height(8.dp))
-                McVersionPicker(mc, onMc, mcList, onLoad = { actions.loadMcVersions() })
+                McVersionPicker(mc, onMc, mcList, onLoad = { actions.loadMcVersions() }, loader = loader, onLoader = onLoader)
             } else {
                 Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(PplIcons.Engine, null, tint = c.textMuted, modifier = Modifier.size(18.dp))

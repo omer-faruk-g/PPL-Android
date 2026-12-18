@@ -162,4 +162,12 @@
     <string name="ppl_bench_result_first">FPS testi: ortalama %1$s FPS, %%1 düşük %2$s FPS. Bu cihazdaki ilk kayıt: sonraki sürüm bununla karşılaştırılır.</string>
     <string name="ppl_bench_result_gain">FPS testi: ortalama %1$s FPS, %%1 düşük %2$s FPS. Önceki sürüme göre %3$s (%4$s: %5$s FPS).</string>
     <string name="ppl_bench_result_drop">FPS testi: ortalama %1$s FPS, %%1 düşük %2$s FPS. Önceki sürüme göre %3$s (%4$s: %5$s FPS). FPS %%3\'ten fazla düştü: bu sürüm böyle yayınlanmamalı.</string>
+    <!-- 6.9: Forge / NeoForge, mod arama -->
+    <string name="ppl_loader_fabric">Fabric</string>
+    <string name="ppl_loader_forge">Forge</string>
+    <string name="ppl_loader_neoforge">NeoForge</string>
+    <string name="ppl_loader_forge_note">%1$s resmi kurucusuyla kurulur. HybridEngine Fabric modu olduğu için bu kategoride kapalı kalır. Modları Mod ara ile ekle.</string>
+    <string name="ppl_err_no_loader">Minecraft %2$s için %1$s sürümü bulunamadı.</string>
+    <string name="ppl_home_catalog">Katalog</string>
+    <string name="ppl_home_mod_search">Mod ara</string>
 </resources>

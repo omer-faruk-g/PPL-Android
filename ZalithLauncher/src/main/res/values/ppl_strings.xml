@@ -162,4 +162,12 @@
     <string name="ppl_bench_result_first">FPS test: average %1$s FPS, 1%% low %2$s FPS. First record on this device: the next version will be compared with it.</string>
     <string name="ppl_bench_result_gain">FPS test: average %1$s FPS, 1%% low %2$s FPS. %3$s compared with the previous version (%4$s: %5$s FPS).</string>
     <string name="ppl_bench_result_drop">FPS test: average %1$s FPS, 1%% low %2$s FPS. %3$s compared with the previous version (%4$s: %5$s FPS). FPS dropped more than 3%%: this version should not ship like this.</string>
+    <!-- 6.9: Forge / NeoForge, mod arama -->
+    <string name="ppl_loader_fabric">Fabric</string>
+    <string name="ppl_loader_forge">Forge</string>
+    <string name="ppl_loader_neoforge">NeoForge</string>
+    <string name="ppl_loader_forge_note">%1$s is installed with its official installer. HybridEngine is a Fabric mod, so it stays off in this category. Add mods with Find mods.</string>
+    <string name="ppl_err_no_loader">No %1$s version was found for Minecraft %2$s.</string>
+    <string name="ppl_home_catalog">Catalog</string>
+    <string name="ppl_home_mod_search">Find mods</string>
 </resources>

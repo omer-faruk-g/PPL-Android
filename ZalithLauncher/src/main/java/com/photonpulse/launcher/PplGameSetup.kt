@@ -4,6 +4,8 @@ import android.content.Context
 import com.movtery.zalithlauncher.game.addons.modloader.ModLoader
 import com.movtery.zalithlauncher.game.addons.modloader.fabriclike.fabric.FabricAPIVersions
 import com.movtery.zalithlauncher.game.addons.modloader.fabriclike.fabric.FabricVersions
+import com.movtery.zalithlauncher.game.addons.modloader.forgelike.forge.ForgeVersions
+import com.movtery.zalithlauncher.game.addons.modloader.forgelike.neoforge.NeoForgeVersions
 import com.movtery.zalithlauncher.game.download.game.GameDownloadInfo
 import com.movtery.zalithlauncher.game.download.game.GameInstaller
 import com.movtery.zalithlauncher.game.path.getVersionsHome
@@ -12,6 +14,7 @@ import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.photonpulse.core.category.Category
 import com.photonpulse.core.engine.Engine
+import com.photonpulse.core.version.Loaders
 import com.photonpulse.ui.common.PplStrings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +44,7 @@ class PplGameSetup(private val context: Context, private val scope: CoroutineSco
         category: Category,
         mc: String,
         loaderVersion: String = "",
+        loader: String = Loaders.FABRIC,
         progress: (String, Float?) -> Unit,
     ): String {
         val name = Category.versionFolder(category.id)
@@ -49,6 +53,7 @@ class PplGameSetup(private val context: Context, private val scope: CoroutineSco
             return name
         }
         progress(strings["ppl_install_step_game"], null)
+        if (loader == Loaders.FORGE || loader == Loaders.NEOFORGE) return installForgeLike(strings, name, mc, loader, progress)
         // 6.6: HybridEngine'li sürümler ve katalog paketleri Fabric ister. Diğer sürümlerde Fabric varsa kurulur (mod
         // eklenebilsin), yoksa (1.14 öncesi, alfa/beta, Fabric'siz snapshot) saf Minecraft kurulur.
         val needFabric = loaderVersion.isNotEmpty() || Engine.supportsMc(mc)
@@ -64,7 +69,37 @@ class PplGameSetup(private val context: Context, private val scope: CoroutineSco
         }
         if (fabric != null && api == null && needFabric) throw SetupException(strings.fmt("ppl_err_no_fabric_api", mc))
         Logger.info(PplAndroid.TAG, "$name: Minecraft $mc, " + if (fabric != null) "Fabric ${fabric.version}" else "saf (Fabric yok)")
-        val installer = GameInstaller(context, GameDownloadInfo(gameVersion = mc, customVersionName = name, fabric = fabric, fabricAPI = api), scope)
+        return runInstaller(name, GameDownloadInfo(gameVersion = mc, customVersionName = name, fabric = fabric, fabricAPI = api), strings, progress)
+    }
+
+    /**
+     * 6.9: Forge / NeoForge, ZL2'nin kendi kurucusuyla (resmi kurucu jar'ı, ZL2 Android'de işler). Önerilen Forge yoksa en
+     * yenisi; NeoForge'da beta olmayan en yenisi. HybridEngine bu kategoride kapalı kalır (Fabric modu).
+     */
+    private suspend fun installForgeLike(
+        strings: PplStrings, name: String, mc: String, loader: String, progress: (String, Float?) -> Unit,
+    ): String {
+        val info = withContext(Dispatchers.IO) {
+            if (loader == Loaders.FORGE) {
+                val list = runCatching { ForgeVersions.fetchForgeList(mc) }.getOrNull().orEmpty()
+                val pick = list.firstOrNull { it.isRecommended } ?: list.firstOrNull()
+                    ?: throw SetupException(strings.fmt("ppl_err_no_loader", "Forge", mc))
+                Logger.info(PplAndroid.TAG, "$name: Minecraft $mc, Forge ${pick.versionName}")
+                GameDownloadInfo(gameVersion = mc, customVersionName = name, forge = pick)
+            } else {
+                val list = runCatching { NeoForgeVersions.fetchNeoForgeList(gameVersion = mc) }.getOrNull().orEmpty()
+                val pick = list.firstOrNull { !it.isBeta } ?: list.firstOrNull()
+                    ?: throw SetupException(strings.fmt("ppl_err_no_loader", "NeoForge", mc))
+                Logger.info(PplAndroid.TAG, "$name: Minecraft $mc, NeoForge ${pick.versionName}")
+                GameDownloadInfo(gameVersion = mc, customVersionName = name, neoforge = pick)
+            }
+        }
+        return runInstaller(name, info, strings, progress)
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private suspend fun runInstaller(name: String, info: GameDownloadInfo, strings: PplStrings, progress: (String, Float?) -> Unit): String {
+        val installer = GameInstaller(context, info, scope)
         val watcher = scope.launch {
             installer.tasksFlow.flatMapLatest { tasks ->
                 val running = tasks.lastOrNull() ?: return@flatMapLatest flowOf(null)
@@ -102,7 +137,13 @@ class PplGameSetup(private val context: Context, private val scope: CoroutineSco
         }
         val info = version?.getVersionInfo()
         val mc = info?.minecraftVersion.orEmpty()
-        val loader = if (info?.loaderInfos?.any { it.loader == ModLoader.FABRIC } == true) "fabric" else "vanilla"
+        val loaders = info?.loaderInfos.orEmpty().map { it.loader }
+        val loader = when {
+            ModLoader.FABRIC in loaders -> "fabric"
+            ModLoader.FORGE in loaders -> "forge"
+            ModLoader.NEOFORGE in loaders -> "neoforge"
+            else -> "vanilla"
+        }
         val jar = PplEngineAssets.jar(context) ?: return "ppl_engine_missing"
         return when (val r = Engine.install(jar, PplEngineAssets.expectedSha256, dir, mc, loader)) {
             is Engine.InstallResult.Skipped -> r.reasonKey

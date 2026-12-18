@@ -33,7 +33,7 @@ private object NoHome : HomeActions {
     override fun select(id: String) {}
     override fun addCategory(name: String, kind: String) {}
     override fun play() {}
-    override fun prepare(mcVersion: String) {}
+    override fun prepare(mcVersion: String, loader: String) {}
     override fun setEngine(on: Boolean) {}
     override fun clearSafeMode() {}
     override fun deleteCategory(id: String) {}
@@ -133,6 +133,13 @@ fun main(args: Array<String>) {
     // 6.6: tüm Minecraft sürümleri
     shot(out, "14-hazirla-hybridengine-siz-surum", false, tr) {
         PplHomeScreen(home.copy(selectedId = "survival"), NoHome, initialMc = "1.8.9")
+    }
+    // 6.9: Forge / NeoForge seçimi ve Katalog + Mod ara düğmeleri
+    shot(out, "17-hazirla-neoforge", false, tr) {
+        PplHomeScreen(home.copy(selectedId = "survival"), NoHome, initialMc = "1.21.8", initialLoader = "neoforge")
+    }
+    shot(out, "18-home-forge-english", true, en) {
+        PplHomeScreen(home.copy(selectedId = "survival"), NoHome, initialMc = "1.20.1", initialLoader = "forge")
     }
     val mcList = McListUi(sampleVersions)
     shot(out, "15-tum-surumler", true, tr, w = 560, h = 560) {

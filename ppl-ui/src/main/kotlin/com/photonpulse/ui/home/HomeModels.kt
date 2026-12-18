@@ -49,13 +49,16 @@ interface HomeActions {
     fun select(id: String)
     fun addCategory(name: String, kind: String)
     fun play()
-    fun prepare(mcVersion: String)
+    /** loader: fabric | forge | neoforge (6.9). */
+    fun prepare(mcVersion: String, loader: String)
     fun setEngine(on: Boolean)
     fun clearSafeMode()
     fun deleteCategory(id: String)
     fun openAccounts()
     fun openVersionSettings()
     fun openCatalog()
+    /** 6.9: ZL2'nin Modrinth / CurseForge mod arama ekranı (seçili kategoriye kurar). */
+    fun openModSearch() {}
     fun dismissBanner()
     /** v6.5: şeritteki düğme (İndir / Kur). */
     fun updateAction() {}

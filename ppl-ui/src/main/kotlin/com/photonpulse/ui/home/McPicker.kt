@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.photonpulse.core.engine.Engine
+import com.photonpulse.core.version.Loaders
 import com.photonpulse.core.version.McVersions
 import com.photonpulse.core.version.McVersions.Kind
 import com.photonpulse.ui.common.IconTextRow
@@ -55,7 +56,10 @@ data class McListUi(val entries: List<McVersions.Entry>? = null, val error: Stri
  * en yeniye). Altında seçilen sürümde HybridEngine olup olmadığı açıkça yazar.
  */
 @Composable
-fun McVersionPicker(mc: String, onMc: (String) -> Unit, list: McListUi, onLoad: () -> Unit, engineNoteKey: String = "ppl_home_engine_default") {
+fun McVersionPicker(
+    mc: String, onMc: (String) -> Unit, list: McListUi, onLoad: () -> Unit, engineNoteKey: String = "ppl_home_engine_default",
+    loader: String = Loaders.FABRIC, onLoader: ((String) -> Unit)? = null,
+) {
     val s = LocalPplStrings.current
     val c = LocalPplColors.current
     var open by remember { mutableStateOf(false) }
@@ -65,8 +69,18 @@ fun McVersionPicker(mc: String, onMc: (String) -> Unit, list: McListUi, onLoad: 
         if (mc !in PplMcChoices) PplChip(mc, true, {})
         PplMcChoices.forEach { v -> PplChip(v, v == mc, { onMc(v) }) }
     }
+    // 6.9: Forge / NeoForge (ZL2'nin kurucusu). Yalnız uygun sürümde ve seçici verildiyse görünür.
+    val choices = Loaders.choices(mc)
+    if (onLoader != null && choices.size > 1) {
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            choices.forEach { l -> PplChip(s["ppl_loader_$l"], l == loader, { onLoader(l) }) }
+        }
+    }
     Spacer(Modifier.height(12.dp))
-    if (Engine.fullMc(mc)) {
+    if (onLoader != null && loader != Loaders.FABRIC) {
+        IconTextRow(PplIcons.Info, s.fmt("ppl_loader_forge_note", s["ppl_loader_$loader"]), tint = c.terracottaInk)
+    } else if (Engine.fullMc(mc)) {
         IconTextRow(PplIcons.Engine, s[engineNoteKey], tint = c.sageInk)
     } else if (Engine.liteMc(mc)) {
         IconTextRow(PplIcons.Engine, s.fmt("ppl_mc_engine_lite", mc), tint = c.sageInk)

@@ -156,6 +156,9 @@ fun LauncherScreen(
                     screenKey = NormalNavKey.PplCatalog
                 )
             },
+            openModSearch = {  // 6.9: ZL2 indirme > mod arama (Modrinth / CurseForge)
+                backStackViewModel.navigateToDownload(targetScreen = backStackViewModel.downloadModScreen)
+            },
         )
     }
 }

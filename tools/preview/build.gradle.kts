@@ -1,6 +1,6 @@
 plugins {
-    kotlin("jvm") version "1.9.22"
-    id("org.jetbrains.compose") version "1.5.12"
+    kotlin("jvm") version "2.4.21"
+    id("org.jetbrains.kotlin.plugin.compose") version "2.4.21"
     application
 }
 
@@ -13,8 +13,10 @@ sourceSets.main {
 }
 
 dependencies {
-    implementation(compose.desktop.currentOs)
-    implementation(compose.material3)
+    // Compose 1.5.x çalışma zamanı androidx.collection istemez (bulutta dl.google.com kapalı); derleyici eklentisi
+    // Kotlin 2.x ile gelir (ppl-core Kotlin 2.4 sözdizimi kullanır).
+    implementation("org.jetbrains.compose.desktop:desktop-jvm-linux-x64:1.5.12")
+    implementation("org.jetbrains.compose.material3:material3-desktop:1.5.12")
     implementation("com.google.code.gson:gson:2.15.0")
 }
 

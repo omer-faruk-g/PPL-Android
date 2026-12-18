@@ -126,7 +126,7 @@ class PplHomeController private constructor(private val app: Context) {
      */
     fun prepare(
         strings: PplStrings, id: String, mc: String, loaderVersion: String = "",
-        after: suspend (Category) -> Unit = {}, onDone: (error: String?) -> Unit = {},
+        after: suspend (Category) -> Unit = {}, onDone: (error: String?) -> Unit = {}, loader: String = "fabric",
     ) {
         val cat = _state.value.store.categories.firstOrNull { it.id == id } ?: return onDone(strings.fmt("ppl_err_install", id))
         if (_state.value.busy != null) return onDone(strings["ppl_err_busy"])
@@ -134,7 +134,7 @@ class PplHomeController private constructor(private val app: Context) {
         scope.launch {
             var error: String? = null
             try {
-                val name = setup.install(strings, cat, mc, loaderVersion) { label, f ->
+                val name = setup.install(strings, cat, mc, loaderVersion, loader) { label, f ->
                     _state.update { it.copy(busy = BusyUi(label, f)) }
                 }
                 val ready = cat.copy(versionName = name)

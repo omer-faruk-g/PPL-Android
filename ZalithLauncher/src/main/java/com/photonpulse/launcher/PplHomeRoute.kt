@@ -40,6 +40,7 @@ fun PplHomeRoute(
     openAccounts: () -> Unit,
     openVersionSettings: (Version) -> Unit,
     openCatalog: () -> Unit,
+    openModSearch: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val ctl = remember { PplHomeController.get(context) }
@@ -59,7 +60,7 @@ fun PplHomeRoute(
             if (!onboarded) {
                 Welcome(context, ctl, prefs, dark) { onboarded = true }
             } else {
-                Home(ctl, strings, onLaunchGame, openAccounts, openVersionSettings, openCatalog)
+                Home(ctl, strings, onLaunchGame, openAccounts, openVersionSettings, openCatalog, openModSearch)
             }
         }
     }
@@ -73,6 +74,7 @@ private fun Home(
     toAccounts: () -> Unit,
     toVersionSettings: (Version) -> Unit,
     toCatalog: () -> Unit,
+    toModSearch: () -> Unit,
 ) {
     val st by ctl.state.collectAsStateWithLifecycle()
     val versions by VersionsManager.versions.collectAsStateWithLifecycle()
@@ -87,13 +89,17 @@ private fun Home(
     PplHomeScreen(ui, object : HomeActions {
         override fun select(id: String) = ctl.select(id)
         override fun addCategory(name: String, kind: String) = ctl.add(strings, name, kind)
-        override fun prepare(mcVersion: String) { sel?.let { ctl.prepare(strings, it.id, mcVersion) } }
+        override fun prepare(mcVersion: String, loader: String) { sel?.let { ctl.prepare(strings, it.id, mcVersion, loader = loader) } }
         override fun setEngine(on: Boolean) { sel?.let { ctl.update(it.copy(engine = on)) } }
         override fun clearSafeMode() { sel?.let { ctl.update(it.copy(safeMode = false)) } }
         override fun deleteCategory(id: String) = ctl.delete(id)
         override fun openAccounts() = toAccounts()
         override fun openVersionSettings() { ctl.versionOf(sel)?.let(toVersionSettings) }
         override fun openCatalog() = toCatalog()
+        override fun openModSearch() {  // 6.9: önce seçili kategoriyi ZL2'nin geçerli sürümü yap (mod oraya kurulur)
+            sel?.let { c -> ctl.versionOf(c)?.let { VersionsManager.saveCurrentVersion(it.getVersionName()) } }
+            toModSearch()
+        }
         override fun dismissBanner() = ctl.banner(null)
         override fun updateAction() = PplUpdater.action(context)
         override fun dismissUpdate() = PplUpdater.dismiss()
