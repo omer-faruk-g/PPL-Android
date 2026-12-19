@@ -14,6 +14,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -388,6 +389,13 @@ fun PplMusicRoute(dark: Boolean, back: () -> Unit) {
     val context = LocalContext.current
     val ctl = remember { PplMusicController.get(context) }
     val ui by ctl.state.collectAsStateWithLifecycle()
+    // 7.3 Spotify Connect: yalnız Müzik ekranı açıkken yoklar
+    val sp = remember { PplSpotify.get(context) }
+    val spUi by sp.ui.collectAsStateWithLifecycle()
+    DisposableEffect(sp) {
+        sp.start()
+        onDispose { sp.stop() }
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> uri?.let(ctl::folderPicked) }
     // Yerel dosyada konum sayacı
     LaunchedEffect(ui.now.playing, ui.now.durationMs) {
@@ -398,7 +406,7 @@ fun PplMusicRoute(dark: Boolean, back: () -> Unit) {
     }
     PplRoot(dark) {
         PplBackdrop {
-            PplMusicScreen(ui, object : MusicActions {
+            PplMusicScreen(ui.copy(spotify = spUi), object : MusicActions {
                 override fun back() = back()
                 override fun setTab(tab: Int) = ctl.setTab(tab)
                 override fun setVibe(vibe: String) = ctl.setVibe(vibe)
@@ -416,6 +424,13 @@ fun PplMusicRoute(dark: Boolean, back: () -> Unit) {
                 override fun setGameMusic(v: String) = ctl.setGame(gameMusic = v)
                 override fun openApp(which: String) = ctl.openApp(which)
                 override fun mediaKey(key: String) = ctl.mediaKey(key)
+                override fun spSaveClientId(id: String) { sp.saveClientId(id) }
+                override fun spLogin() { sp.login() }
+                override fun spCancelLogin() = sp.cancelLogin()
+                override fun spLogout() { sp.logout() }
+                override fun spOpenDashboard() = sp.openDashboard()
+                override fun spCopy(text: String) = sp.copy(text)
+                override fun spCmd(cmd: String, n: Int, id: String) { sp.command(cmd, n, id) }
             })
         }
     }

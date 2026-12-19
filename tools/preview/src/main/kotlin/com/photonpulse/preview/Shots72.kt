@@ -9,6 +9,8 @@ import com.photonpulse.ui.music.MusicNowUi
 import com.photonpulse.ui.music.MusicStationUi
 import com.photonpulse.ui.music.MusicUi
 import com.photonpulse.ui.music.PplMusicScreen
+import com.photonpulse.ui.music.SpotifyDeviceUi
+import com.photonpulse.ui.music.SpotifyUi
 import java.io.File
 
 /** 7.2 Müzik Merkezi önizlemeleri (gerçek telefon boyutu 851x343 dp dahil). */
@@ -49,4 +51,17 @@ fun shots72(
     shot(out, "32-music-english", true, en, 851, 343) { PplMusicScreen(radio.copy(tab = 0), NoMusic) }
     shot(out, "33-ana-ekran-mini-calar", true, tr, 851, 343) { PplHomeScreen(home.copy(music = radio.now), noHome) }
     shot(out, "34-ana-ekran-muzik-kapali", false, tr, 851, 343) { PplHomeScreen(home, noHome) }
+    // 7.3 Spotify Connect (YouTube ve Spotify sekmesinin altı; uzun pencere: kaydırmadan bütün bölüm görünsün)
+    shot(out, "35-spotify-kurulum", true, tr, 851, 820) { PplMusicScreen(MusicUi(tab = 2, stations = stations), NoMusic) }
+    val sp = SpotifyUi(
+        state = "ready", clientId = "0123456789abcdef0123456789abcdef", has = true, playing = true, shuffle = true, repeat = "context",
+        title = "Midnight City", artist = "M83", album = "Hurry Up, We're Dreaming", deviceName = "OYUN-PC",
+        positionMs = 83_000, durationMs = 243_000, volume = 64,
+        devices = listOf(SpotifyDeviceUi("pc", "OYUN-PC", "Computer", true, false), SpotifyDeviceUi("tel", "Telefon", "Smartphone", false, false),
+            SpotifyDeviceUi("hop", "Salon Hoparlörü", "Speaker", false, false)),
+    )
+    shot(out, "36-spotify-bagli", false, tr, 851, 820) { PplMusicScreen(MusicUi(tab = 2, stations = stations, spotify = sp), NoMusic) }
+    shot(out, "37-spotify-english", true, en, 851, 820) {
+        PplMusicScreen(MusicUi(tab = 2, stations = stations, spotify = sp.copy(errorKey = "ppl_sp_err_premium")), NoMusic)
+    }
 }

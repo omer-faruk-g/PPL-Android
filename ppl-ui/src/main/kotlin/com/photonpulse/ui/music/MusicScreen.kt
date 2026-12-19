@@ -28,6 +28,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -87,9 +91,11 @@ data class MusicUi(
     val corner: String = "tr",
     /** duck | mute | keep */
     val gameMusic: String = "duck",
+    /** 7.3 Spotify Connect (YouTube ve Spotify sekmesi) */
+    val spotify: SpotifyUi = SpotifyUi(),
 )
 
-interface MusicActions {
+interface MusicActions : SpotifyActions {
     fun back()
     fun setTab(tab: Int)
     fun setVibe(vibe: String)
@@ -247,6 +253,7 @@ private fun MediaTab(ui: MusicUi, actions: MusicActions) {
         Text(s["ppl_music_media_keys_hint"], color = c.textMuted, fontSize = 12.sp, lineHeight = 16.sp)
     }
     Hint(s["ppl_music_media_why"])
+    SpotifyPanel(ui.spotify, actions)
 }
 
 @Composable
@@ -304,17 +311,22 @@ fun musicStateText(now: MusicNowUi): String {
 private fun NowCard(ui: MusicUi, actions: MusicActions, modifier: Modifier) {
     val s = LocalPplStrings.current
     val c = LocalPplColors.current
-    val n = ui.now
+    // 7.3: PPL'in kendi müziği kapalıyken Spotify Connect çalıyorsa kart Spotify'ı gösterir ve yönetir.
+    val sp = ui.spotify
+    val spNow = !ui.now.active && sp.state == "ready" && sp.has
+    val n = if (spNow) MusicNowUi(if (sp.playing) "playing" else "paused", "spotify", sp.deviceName, sp.artist, sp.title, sp.positionMs, sp.durationMs)
+        else ui.now
     GlassCard(modifier, strong = true, padding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionLabel(s["ppl_music_now"], Modifier.weight(1f))
-            if (n.active) Tag(if (n.source == "local") s["ppl_music_src_local"] else s["ppl_music_src_radio"])
+            if (spNow) Tag("Spotify")
+            else if (n.active) Tag(if (n.source == "local") s["ppl_music_src_local"] else s["ppl_music_src_radio"])
             if (n.active && n.source == "radio") Tag(s["ppl_music_live"], warm = true)
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(48.dp).clip(PplShapeTokens.Chip).background(c.sage.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
-                Icon(if (n.source == "local") PplIcons.Music else PplIcons.Radio, null, tint = c.sageInk, modifier = Modifier.size(26.dp))
+                Icon(if (n.source == "radio") PplIcons.Radio else PplIcons.Music, null, tint = c.sageInk, modifier = Modifier.size(26.dp))
             }
             Column(Modifier.padding(start = 12.dp).weight(1f)) {
                 Text(if (n.active) n.title.ifEmpty { n.sourceName } else s["ppl_music_off"], color = c.text, fontSize = 16.sp,
@@ -323,6 +335,7 @@ private fun NowCard(ui: MusicUi, actions: MusicActions, modifier: Modifier) {
                     when {
                         !n.active -> s["ppl_music_off_hint"]
                         n.error != null -> n.error
+                        spNow -> listOf(n.artist, n.sourceName).filter { it.isNotEmpty() }.joinToString(" · ")
                         n.artist.isNotEmpty() && !n.playing -> n.artist + " · " + musicStateText(n)
                         n.artist.isNotEmpty() -> n.artist
                         n.title.isNotEmpty() && n.title != n.sourceName && !n.playing -> n.sourceName + " · " + musicStateText(n)
@@ -338,18 +351,25 @@ private fun NowCard(ui: MusicUi, actions: MusicActions, modifier: Modifier) {
         Spacer(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically) {
-            RoundButton(PplIcons.Stop, s["ppl_music_stop"], enabled = n.active) { actions.stop() }
-            RoundButton(PplIcons.SkipPrev, s["ppl_music_prev"], enabled = n.active) { actions.prev() }
-            RoundButton(if (n.playing || n.state == "loading") PplIcons.Pause else PplIcons.Play, s["ppl_music_toggle"], big = true) { actions.toggle() }
-            RoundButton(PplIcons.SkipNext, s["ppl_music_next"], enabled = n.active) { actions.next() }
+            if (!spNow) RoundButton(PplIcons.Stop, s["ppl_music_stop"], enabled = n.active) { actions.stop() }
+            RoundButton(PplIcons.SkipPrev, s["ppl_music_prev"], enabled = n.active) { if (spNow) actions.spCmd("prev") else actions.prev() }
+            RoundButton(if (n.playing || n.state == "loading") PplIcons.Pause else PplIcons.Play, s["ppl_music_toggle"], big = true) {
+                if (spNow) actions.spCmd("toggle") else actions.toggle()
+            }
+            RoundButton(PplIcons.SkipNext, s["ppl_music_next"], enabled = n.active) { if (spNow) actions.spCmd("next") else actions.next() }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        val vol = if (spNow) sp.volume else ui.volume
+        if (vol >= 0) Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(PplIcons.Volume, s["ppl_music_volume"], tint = c.textMuted, modifier = Modifier.size(18.dp))
+            var drag by remember { mutableStateOf<Float?>(null) }
             Slider(
-                value = ui.volume / 100f, onValueChange = { actions.setVolume((it * 100).toInt()) }, modifier = Modifier.padding(start = 8.dp).weight(1f),
+                value = drag ?: (vol / 100f),
+                onValueChange = { if (spNow) drag = it else actions.setVolume((it * 100).toInt()) },
+                onValueChangeFinished = { drag?.let { actions.spCmd("volume", (it * 100).toInt()) }; drag = null },
+                modifier = Modifier.padding(start = 8.dp).weight(1f),
                 colors = SliderDefaults.colors(thumbColor = c.sage, activeTrackColor = c.sage, inactiveTrackColor = c.line),
             )
-            Text("${ui.volume}", Modifier.width(30.dp).padding(start = 6.dp), color = c.textMuted, fontSize = 12.sp)
+            Text("${((drag ?: (vol / 100f)) * 100).toInt()}", Modifier.width(30.dp).padding(start = 6.dp), color = c.textMuted, fontSize = 12.sp)
         }
     }
 }

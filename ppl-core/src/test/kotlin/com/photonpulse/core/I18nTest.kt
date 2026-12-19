@@ -51,6 +51,9 @@ class I18nTest {
         listOf("code", "not_registered", "bridge", "https", "offline", "server", "blocked", "busy", "verify_code", "expired")
             .forEach { used += "ppl_pc_err_$it" }
         com.photonpulse.core.music.Music.VIBES.forEach { used += "ppl_music_vibe_$it" }  // 7.2 Müzik Merkezi
+        // 7.3 Spotify Connect: ppl-core hata anahtarları (arayüz s[anahtar] ile çevirir)
+        File(root, "ppl-core/src/main/kotlin/com/photonpulse/core/music").listFiles().orEmpty().filter { it.name.startsWith("Spotify") }
+            .forEach { f -> Regex(""""(ppl_sp_err_[a-z_]+)"""").findAll(f.readText()).forEach { used += it.groupValues[1] } }
         used.removeAll { it.endsWith("_") }  // "ppl_kind_" + tür gibi önekler: aileler yukarıda tek tek eklendi
         val missing = used.filterNot { it in en }.sorted()
         assertTrue("eksik anahtarlar: $missing", missing.isEmpty())

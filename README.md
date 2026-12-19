@@ -36,6 +36,11 @@ Photon Pulse Launcher (PPL) 7.0.0, masaüstü PPL'nin Android istemcisidir. Oyun
   PhotonChat (5 haneli kod, uygulamada onay + doğrulama kodu, sonra hesap oluşturma). Şifre ve e-posta yalnız telefonda
   durur (PBKDF2-HMAC-SHA256, 100 000 tur); Şifreli/Mail hesabın şifresi Oyna'da bir kez sorulur. Zalith'in hesap ekranı
   "Gelişmiş" altında kalır (başka giriş sunucuları, pelerin).
+- **Spotify Connect (7.3.0):** Müzik > YouTube ve Spotify altında, isteğe bağlı: telefondaki, bilgisayardaki ya da
+  hoparlördeki Spotify'ı tam yönet (cihaz seçimi, ses, karıştır, tekrar, şarkıda ileri geri). Spotify'ın kuralı gereği
+  (Şubat 2026: yalnız Premium, uygulama başına 5 kullanıcı) herkes kendi ücretsiz Spotify uygulamasının Client ID'sini girer;
+  gizli anahtar yok (PKCE), geri dönüş `http://127.0.0.1:43819/callback` (masaüstüyle aynı adres), belirteçler Android
+  Keystore ile şifreli.
 - **Müzik Merkezi (7.2.0):** Masaüstü PPL'deki müzik çalar telefonda: hazır reklamsız radyolar (Lo-Fi, Synthwave, Gaming
   Beats, Odak), telefondaki bir müzik klasörü (yalnız seçtiğin klasör okunur; MP3, FLAC, WAV, OGG, M4A; karışık çal) ve
   Spotify / YouTube için açma + medya tuşları. Müzik kendi `:music` sürecinde çalar: oyun açıkken launcher uykuya geçse de
@@ -72,7 +77,9 @@ the desktop account screen with the same five account types: no password, passwo
 (passwords stay on the phone as PBKDF2 hashes and are asked once when you press Play). 7.2.0 brings the desktop Music
 Center to the phone: built-in ad-free radio stations, a music folder you pick (MP3/FLAC/WAV/OGG/M4A, shuffle), open + media
 keys for Spotify and YouTube, playback in its own process (keeps playing while the launcher sleeps during the game,
-controls in the notification) and the in-game "Now playing" box with game-music ducking in HybridEngine categories. No binaries are stored in this repository; see "Derleme" above.
+controls in the notification) and the in-game "Now playing" box with game-music ducking in HybridEngine categories. 7.3.0
+adds optional Spotify Connect (Premium, your own free Spotify app Client ID, PKCE sign-in, tokens encrypted with Android
+Keystore): device switching, volume, shuffle, repeat and seek for Spotify on the phone, PC or a speaker. No binaries are stored in this repository; see "Derleme" above.
 
 ## Lisans ve atıf / License and attribution
 
