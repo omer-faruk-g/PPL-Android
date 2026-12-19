@@ -93,6 +93,8 @@ fun PplHomeScreen(
                     ui.mcList, actions, onDelete = { confirmDelete = cat })
             }
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // 7.0.1: üst kısım küçük ekranda kayar, Oyna düğmesi her zaman görünür kalır.
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 AccountCard(ui.accountName, ui.deviceLine, actions)
                 // 6.9: Katalog ve Modrinth/CurseForge arama yan yana (mod arama seçili kategoriye kurar).
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -101,7 +103,7 @@ fun PplHomeScreen(
                     PplButton(s["ppl_home_mod_search"], { actions.openModSearch() }, Modifier.weight(1f), PplIcons.Search,
                         PplButtonStyle.Ghost, enabled = ui.busy == null && sel?.ready == true, height = 44.dp)
                 }
-                Spacer(Modifier.weight(1f))
+                }
                 ui.busy?.let { b ->
                     Text(b.label, color = c.textMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     PplProgress(b.fraction)
@@ -220,22 +222,26 @@ private fun AccountCard(account: String?, deviceLine: String, actions: HomeActio
             Column(Modifier.padding(start = 12.dp).weight(1f)) {
                 Text(account ?: s["ppl_home_no_account"], color = c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
                     overflow = TextOverflow.Ellipsis)
-                Text(if (account == null) s["ppl_home_add_account"] else s["ppl_home_switch_account"], color = c.textMuted, fontSize = 12.sp)
+                Text(if (account == null) s["ppl_home_add_account"] else s["ppl_home_switch_account"], color = c.textMuted, fontSize = 12.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             // v7.0: skin editörü kısayolu
             Row(
                 Modifier.clip(PplShapeTokens.Chip).border(1.dp, c.line, PplShapeTokens.Chip)
-                    .clickable { actions.openSkinEditor() }.padding(horizontal = 10.dp, vertical = 6.dp),
+                    .clickable { actions.openSkinEditor() }.padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Icon(PplIcons.Brush, null, tint = c.sageInk, modifier = Modifier.size(18.dp))
                 Text(s["ppl_home_skin"], color = c.text, fontSize = 13.sp, maxLines = 1)
             }
-            Icon(PplIcons.ChevronRight, null, tint = c.textMuted, modifier = Modifier.padding(start = 6.dp).size(20.dp))
+            Icon(PplIcons.ChevronRight, null, tint = c.textMuted, modifier = Modifier.padding(start = 4.dp).size(18.dp))
         }
         if (deviceLine.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
-            IconTextRow(PplIcons.Chip, deviceLine)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(PplIcons.Chip, null, tint = c.textMuted, modifier = Modifier.size(18.dp))
+                Text(deviceLine, color = c.textMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }

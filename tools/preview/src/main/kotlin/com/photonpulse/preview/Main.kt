@@ -141,6 +141,11 @@ fun main(args: Array<String>) {
     shot(out, "18-home-forge-english", true, en) {
         PplHomeScreen(home.copy(selectedId = "survival"), NoHome, initialMc = "1.20.1", initialLoader = "forge")
     }
+    // 7.0.1: gerçek telefon boyutu (2340x1080, ~2.75 yoğunluk) ve uzun cihaz satırı: Oyna görünür kalmalı
+    shot(out, "26-ana-ekran-telefon", true, tr, w = 851, h = 343) {
+        PplHomeScreen(home.copy(accountName = "yeteramk", deviceLine = "Adreno (TM) 830 · Vulkan 1.3.0 · 10.9 GB",
+            busy = BusyUi(tr.getValue("ppl_install_step_game"), 0.4f)), NoHome)
+    }
     shots70(out, tr, en) { o, n, d, l, c -> shot(o, n, d, l, content = c) }
     val mcList = McListUi(sampleVersions)
     shot(out, "15-tum-surumler", true, tr, w = 560, h = 560) {
