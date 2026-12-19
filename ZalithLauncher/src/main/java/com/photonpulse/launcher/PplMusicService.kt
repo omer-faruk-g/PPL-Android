@@ -55,6 +55,8 @@ class PplMusicService : MediaSessionService() {
 
     // Radyo yeniden bağlanma
     private var retry = 0
+    // Art arda okunamayan yerel dosya sayısı: hepsi bozuksa (ya da klasör izni kalktıysa) sonsuz hata döngüsü olmasın.
+    private var localFails = 0
     private val retryRun = Runnable { if (::player.isInitialized && player.mediaItemCount > 0) { player.prepare(); player.play() } }
 
     // Oyun köprüsü (kendi thread'i; soket yalnız orada kullanılır)
@@ -135,7 +137,7 @@ class PplMusicService : MediaSessionService() {
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
-            if (playbackState == Player.STATE_READY) retry = 0
+            if (playbackState == Player.STATE_READY) { retry = 0; localFails = 0 }
             if (playbackState == Player.STATE_IDLE && player.mediaItemCount == 0 && !player.playWhenReady) stopSelfSoon()
             updateNp()
         }
@@ -149,8 +151,8 @@ class PplMusicService : MediaSessionService() {
                 // Radyo: 1, 2, 4, 8, 16, 30 sn aralıklarla yeniden bağlan (masaüstüyle aynı)
                 main.removeCallbacks(retryRun)
                 main.postDelayed(retryRun, Music.reconnectDelayMs(retry++))
-            } else if (player.mediaItemCount > 1) {
-                // Okunamayan yerel dosya: sonrakine geç
+            } else if (player.mediaItemCount > 1 && ++localFails < player.mediaItemCount) {
+                // Okunamayan yerel dosya: sonrakine geç (liste tümüyle okunamıyorsa durur, kullanıcı yeniden seçer)
                 player.seekToNextMediaItem(); player.prepare(); player.play()
             }
         }
