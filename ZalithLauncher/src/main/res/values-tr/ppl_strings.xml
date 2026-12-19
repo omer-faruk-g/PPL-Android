@@ -313,6 +313,7 @@
     <string name="ppl_music_vibe_focus">Odak</string>
     <string name="ppl_music_live">CANLI</string>
     <string name="ppl_music_radio_note">İstasyonlar reklamsız, dinleyici destekli yayınlardır (SomaFM, Nightride FM, I Love Radio). Dinlemek ücretsizdir ama müzik telifsiz değildir: YouTube\'a yüklenecek videoya kaydedilirse telif uyarısı gelebilir.</string>
+    <string name="ppl_music_copyright_note">Telif sorumluluğu: Çalınan müziklerin hakları sahiplerine aittir. Bu müzikleri video, canlı yayın ya da kayıtlarda kullanmanın tüm sorumluluğu kullanıcıya aittir. Photon Pulse Launcher (PPL) bu kullanımdan sorumlu değildir.</string>
     <string name="ppl_music_sources">Kaynak sitelerini aç</string>
     <string name="ppl_music_folder">Müzik klasörü</string>
     <string name="ppl_music_no_folder">Klasör seçilmedi</string>

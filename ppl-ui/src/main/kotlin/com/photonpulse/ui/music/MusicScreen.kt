@@ -153,6 +153,9 @@ fun PplMusicScreen(ui: MusicUi, actions: MusicActions, modifier: Modifier = Modi
                         2 -> MediaTab(ui, actions)
                         else -> GameTab(ui, actions)
                     }
+                    // 7.3 sorumluluk notu (masaüstü page_music ile aynı): kayıt/yayındaki müziğin telifi kullanıcıya aittir.
+                    Spacer(Modifier.height(4.dp))
+                    Hint(s["ppl_music_copyright_note"])
                 }
             }
             NowCard(ui, actions, Modifier.weight(1f).fillMaxHeight())

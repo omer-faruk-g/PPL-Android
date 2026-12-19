@@ -313,6 +313,7 @@
     <string name="ppl_music_vibe_focus">Focus</string>
     <string name="ppl_music_live">LIVE</string>
     <string name="ppl_music_radio_note">The stations are ad-free, listener-supported streams (SomaFM, Nightride FM, I Love Radio). Listening is free, but the music is not copyright-free: if you record it into a video for YouTube, you may get a copyright claim.</string>
+    <string name="ppl_music_copyright_note">Copyright notice: The rights to the music played belong to their owners. Using this music in videos, live streams or recordings is entirely the user\'s responsibility. Photon Pulse Launcher (PPL) is not responsible for such use.</string>
     <string name="ppl_music_sources">Open the stations\' websites</string>
     <string name="ppl_music_folder">Music folder</string>
     <string name="ppl_music_no_folder">No folder picked</string>
