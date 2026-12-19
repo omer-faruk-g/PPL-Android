@@ -7,7 +7,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PPL_REPO="${PPL_REPO:-https://github.com/omer-faruk-g/Photon-Pulse-Launcher.git}"
-# Ana depoda HybridEngine 7.2.0 (her sürümde HybridEngine Lite) + PPL Bench olan commit. Engine.VERSION ile birlikte güncelle.
+# Ana depoda HybridEngine 7.4.0 (Forge/NeoForge, genişletilmiş HUD) + PPL Bench olan commit. Engine.VERSION ile birlikte güncelle.
 PPL_REF_DEFAULT="38186dcd193eda4b4b0df57326d8fa6c95a46c48"
 PPL_REF="${PPL_REF:-$PPL_REF_DEFAULT}"
 WORK="${PPL_WORK:-$ROOT/third_party/ppl-main}"
