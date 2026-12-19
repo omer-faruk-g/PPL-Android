@@ -690,6 +690,13 @@ private fun NavigationUI(
                         back = { if (stack.size > 1) stack.removeAt(stack.lastIndex) else toMainScreen() },
                     )
                 }
+                entry<NormalNavKey.PplMusic> {
+                    val stack = screenBackStackModel.mainScreen.backStack
+                    com.photonpulse.launcher.PplMusicRoute(
+                        dark = com.movtery.zalithlauncher.setting.enums.isLauncherInDarkTheme(),
+                        back = { if (stack.size > 1) stack.removeAt(stack.lastIndex) else toMainScreen() },
+                    )
+                }
                 entry<NormalNavKey.LogView> { key ->
                     LogViewScreen(
                         key = key,

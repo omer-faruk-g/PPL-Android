@@ -50,6 +50,7 @@ class I18nTest {
         listOf("offline", "password", "mail").forEach { used += "ppl_acc_hint_$it" }
         listOf("code", "not_registered", "bridge", "https", "offline", "server", "blocked", "busy", "verify_code", "expired")
             .forEach { used += "ppl_pc_err_$it" }
+        com.photonpulse.core.music.Music.VIBES.forEach { used += "ppl_music_vibe_$it" }  // 7.2 Müzik Merkezi
         used.removeAll { it.endsWith("_") }  // "ppl_kind_" + tür gibi önekler: aileler yukarıda tek tek eklendi
         val missing = used.filterNot { it in en }.sorted()
         assertTrue("eksik anahtarlar: $missing", missing.isEmpty())

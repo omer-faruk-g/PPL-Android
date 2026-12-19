@@ -167,6 +167,8 @@ class PplHomeController private constructor(private val app: Context) {
     /** Oyna'dan hemen önce: motor tercihini uygula, çökme tespiti için işaret bırak. */
     fun beforeLaunch(c: Category, v: Version) {
         runCatching { setup.syncEngine(c, v) }
+        // 7.2 Müzik Merkezi: oyun içi "Şu an çalıyor" kutusu ve oyun müziğini kısma (HybridEngine köprüsü)
+        if (c.engine) runCatching { PplMusicController.get(app).writeGameProps(setup.gameDirOf(c.versionName, v)) }
         runCatching {
             markerFile().parentFile?.mkdirs()
             markerFile().writeText("${c.id}\n${System.currentTimeMillis()}\n${c.engine}\n")

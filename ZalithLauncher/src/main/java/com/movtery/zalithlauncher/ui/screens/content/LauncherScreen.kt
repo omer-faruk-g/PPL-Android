@@ -150,6 +150,9 @@ fun LauncherScreen(
             openSkinEditor = {
                 backStackViewModel.mainScreen.navigateTo(screenKey = NormalNavKey.PplSkinEditor)
             },
+            openMusic = {  // 7.2 Müzik Merkezi
+                backStackViewModel.mainScreen.navigateTo(screenKey = NormalNavKey.PplMusic)
+            },
             openVersionSettings = navigateToVersions,
             openCatalog = {
                 backStackViewModel.mainScreen.removeAndNavigateTo(

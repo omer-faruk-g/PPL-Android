@@ -43,6 +43,8 @@ data class HomeUi(
     val update: UpdateUi? = null,
     /** 6.6: "Tüm sürümler" penceresinin listesi (Mojang sürüm listesi). */
     val mcList: McListUi = McListUi(),
+    /** 7.2 Müzik Merkezi mini çalar (hesap kartının altında). */
+    val music: com.photonpulse.ui.music.MusicNowUi = com.photonpulse.ui.music.MusicNowUi(),
 ) {
     val selected: CategoryUi? get() = categories.firstOrNull { it.id == selectedId } ?: categories.firstOrNull()
 }
@@ -73,4 +75,8 @@ interface HomeActions {
     fun loadMcVersions() {}
     /** Sabit sahnede 60 s FPS ölçümü; sonuç önceki sürümün kaydıyla karşılaştırılır. */
     fun fpsTest() {}
+    /** 7.2 Müzik Merkezi: ekranı aç, mini çalardan duraklat / sonraki. */
+    fun openMusic() {}
+    fun musicToggle() {}
+    fun musicNext() {}
 }

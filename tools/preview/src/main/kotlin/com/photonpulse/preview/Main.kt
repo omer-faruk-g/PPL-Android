@@ -147,6 +147,9 @@ fun main(args: Array<String>) {
             busy = BusyUi(tr.getValue("ppl_install_step_game"), 0.4f)), NoHome)
     }
     shots70(out, tr, en) { o, n, d, l, c -> shot(o, n, d, l, content = c) }
+    shots72(out, tr, en, home.copy(accountName = "yeteramk", deviceLine = "Adreno (TM) 830 · Vulkan 1.3.0 · 10.9 GB"), NoHome) { o, n, d, l, w, h, c ->
+        shot(o, n, d, l, w, h, c)
+    }
     val mcList = McListUi(sampleVersions)
     shot(out, "15-tum-surumler", true, tr, w = 560, h = 560) {
         Column(Modifier.padding(24.dp)) { GlassCard(Modifier.fillMaxWidth()) { McAllVersionsBody("1.21.8", mcList, {}, {}) } }

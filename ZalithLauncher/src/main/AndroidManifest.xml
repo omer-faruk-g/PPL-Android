@@ -23,6 +23,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
+    <!-- PPL 7.2 Müzik Merkezi: radyo / yerel müzik oyun açıkken de çalar -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS"/>
 
     <application
@@ -172,6 +174,17 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_TYPE"
                 android:value="Keep the launcher process alive while background tasks such as downloads and installations are running" />
+        </service>
+
+        <!-- PPL 7.2 Müzik Merkezi: kendi sürecinde (launcher uykusu ve oyun sonrası yeniden doğuştan etkilenmez) -->
+        <service
+            android:name="com.photonpulse.launcher.PplMusicService"
+            android:process=":music"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
         </service>
 
         <service

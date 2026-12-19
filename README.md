@@ -36,6 +36,11 @@ Photon Pulse Launcher (PPL) 7.0.0, masaüstü PPL'nin Android istemcisidir. Oyun
   PhotonChat (5 haneli kod, uygulamada onay + doğrulama kodu, sonra hesap oluşturma). Şifre ve e-posta yalnız telefonda
   durur (PBKDF2-HMAC-SHA256, 100 000 tur); Şifreli/Mail hesabın şifresi Oyna'da bir kez sorulur. Zalith'in hesap ekranı
   "Gelişmiş" altında kalır (başka giriş sunucuları, pelerin).
+- **Müzik Merkezi (7.2.0):** Masaüstü PPL'deki müzik çalar telefonda: hazır reklamsız radyolar (Lo-Fi, Synthwave, Gaming
+  Beats, Odak), telefondaki bir müzik klasörü (yalnız seçtiğin klasör okunur; MP3, FLAC, WAV, OGG, M4A; karışık çal) ve
+  Spotify / YouTube için açma + medya tuşları. Müzik kendi `:music` sürecinde çalar: oyun açıkken launcher uykuya geçse de
+  sürer, bildirimden ve kilit ekranından yönetilir. HybridEngine'li kategorilerde oyunun içinde "Şu an çalıyor" kutusu ve
+  oyun müziğini kısma (masaüstüyle aynı 127.0.0.1 köprüsü). Ana ekranın üst satırında mini çalar.
 - **Hesaplar:** Yerel (çevrimdışı) hesap hazır. Microsoft girişi masaüstü PPL ile aynı Azure uygulama kimliğini kullanır:
   CI'da depo değişkeni `PPL_MS_CLIENT_ID` (ya da gizli `OAUTH_CLIENT_ID`) derlemeye girer. Zalith'in kimliği kullanılmaz.
 
@@ -64,7 +69,10 @@ come from Zalith Launcher 2. 7.0.0 adds a skin editor (3D preview you can rotate
 inner/outer layers, pencil/eraser/fill/eyedropper/darken/lighten, left-right mirror, undo/redo, classic/slim, original PPL
 templates, PNG open/save; "Apply" writes the skin to a local account or uploads it to Mojang for a Microsoft account) and
 the desktop account screen with the same five account types: no password, password, mail, Microsoft and PhotonChat
-(passwords stay on the phone as PBKDF2 hashes and are asked once when you press Play). No binaries are stored in this repository; see "Derleme" above.
+(passwords stay on the phone as PBKDF2 hashes and are asked once when you press Play). 7.2.0 brings the desktop Music
+Center to the phone: built-in ad-free radio stations, a music folder you pick (MP3/FLAC/WAV/OGG/M4A, shuffle), open + media
+keys for Spotify and YouTube, playback in its own process (keeps playing while the launcher sleeps during the game,
+controls in the notification) and the in-game "Now playing" box with game-music ducking in HybridEngine categories. No binaries are stored in this repository; see "Derleme" above.
 
 ## Lisans ve atıf / License and attribution
 

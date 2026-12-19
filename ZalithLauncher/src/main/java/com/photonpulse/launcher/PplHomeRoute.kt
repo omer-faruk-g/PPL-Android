@@ -45,6 +45,7 @@ fun PplHomeRoute(
     openCatalog: () -> Unit,
     openModSearch: () -> Unit = {},
     openSkinEditor: () -> Unit = {},
+    openMusic: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val ctl = remember { PplHomeController.get(context) }
@@ -64,7 +65,7 @@ fun PplHomeRoute(
             if (!onboarded) {
                 Welcome(context, ctl, prefs, dark) { onboarded = true }
             } else {
-                Home(ctl, strings, onLaunchGame, openAccounts, openVersionSettings, openCatalog, openModSearch, openSkinEditor)
+                Home(ctl, strings, onLaunchGame, openAccounts, openVersionSettings, openCatalog, openModSearch, openSkinEditor, openMusic)
             }
         }
     }
@@ -80,6 +81,7 @@ private fun Home(
     toCatalog: () -> Unit,
     toModSearch: () -> Unit,
     toSkinEditor: () -> Unit,
+    toMusic: () -> Unit,
 ) {
     val st by ctl.state.collectAsStateWithLifecycle()
     val accCtx = LocalContext.current
@@ -93,8 +95,10 @@ private fun Home(
     val update by PplUpdater.ui.collectAsStateWithLifecycle()
     val mcList by ctl.mcList.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val music = remember { PplMusicController.get(context) }
+    val musicUi by music.state.collectAsStateWithLifecycle()
     val cats = remember(st, versions) { ctl.ui(st, strings) }
-    val ui = HomeUi(cats, st.store.selected, account?.username, ctl.deviceLine(), st.busy, st.banner, update, mcList)
+    val ui = HomeUi(cats, st.store.selected, account?.username, ctl.deviceLine(), st.busy, st.banner, update, mcList, musicUi.now)
     val sel = st.store.categories.firstOrNull { it.id == ui.selected?.id }
 
     PplHomeScreen(ui, object : HomeActions {
@@ -107,6 +111,9 @@ private fun Home(
         override fun deleteCategory(id: String) = ctl.delete(id)
         override fun openAccounts() = toAccounts()
         override fun openSkinEditor() = toSkinEditor()
+        override fun openMusic() = toMusic()
+        override fun musicToggle() = music.toggle()
+        override fun musicNext() { music.next() }
         override fun openVersionSettings() { ctl.versionOf(sel)?.let(toVersionSettings) }
         override fun openCatalog() = toCatalog()
         override fun openModSearch() {  // 6.9: önce seçili kategoriyi ZL2'nin geçerli sürümü yap (mod oraya kurulur)

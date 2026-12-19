@@ -49,6 +49,7 @@ import com.photonpulse.ui.common.PplProgress
 import com.photonpulse.ui.common.SectionLabel
 import com.photonpulse.ui.common.Tag
 import com.photonpulse.ui.icons.PplIcons
+import com.photonpulse.ui.music.PplMusicMini
 import com.photonpulse.ui.theme.LocalPplColors
 import com.photonpulse.ui.theme.PplShapeTokens
 
@@ -72,7 +73,11 @@ fun PplHomeScreen(
     var adding by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<CategoryUi?>(null) }
     Column(modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
-        CategoryBar(ui, actions, onAdd = { adding = true })
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            CategoryBar(ui, actions, onAdd = { adding = true }, modifier = Modifier.weight(1f))
+            // 7.2 Müzik Merkezi mini çalar: üst satırda, her zaman görünür
+            PplMusicMini(ui.music, open = { actions.openMusic() }, toggle = { actions.musicToggle() }, next = { actions.musicNext() })
+        }
         Spacer(Modifier.height(16.dp))
         ui.banner?.let { msg ->
             Row(
@@ -131,9 +136,9 @@ fun PplHomeScreen(
 }
 
 @Composable
-private fun CategoryBar(ui: HomeUi, actions: HomeActions, onAdd: () -> Unit) {
+private fun CategoryBar(ui: HomeUi, actions: HomeActions, onAdd: () -> Unit, modifier: Modifier = Modifier) {
     val s = LocalPplStrings.current
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp),
+    Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         ui.categories.forEach { cat ->
             PplChip(

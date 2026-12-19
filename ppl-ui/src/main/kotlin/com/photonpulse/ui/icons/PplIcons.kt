@@ -138,6 +138,18 @@ object PplIcons {
     val Chat = icon("chat") { moveTo(4.5f, 6f); horizontalLineTo(19.5f); verticalLineTo(16f); horizontalLineTo(10f); lineTo(6f, 19.5f); verticalLineTo(16f); horizontalLineTo(4.5f); close(); moveTo(8.5f, 11f); lineTo(8.5f, 11.1f); moveTo(12f, 11f); lineTo(12f, 11.1f); moveTo(15.5f, 11f); lineTo(15.5f, 11.1f) }
     val Windows = icon("ms") { moveTo(4.5f, 4.5f); horizontalLineTo(11f); verticalLineTo(11f); horizontalLineTo(4.5f); close(); moveTo(13f, 4.5f); horizontalLineTo(19.5f); verticalLineTo(11f); horizontalLineTo(13f); close(); moveTo(4.5f, 13f); horizontalLineTo(11f); verticalLineTo(19.5f); horizontalLineTo(4.5f); close(); moveTo(13f, 13f); horizontalLineTo(19.5f); verticalLineTo(19.5f); horizontalLineTo(13f); close() }
 
+    // 7.2 Müzik Merkezi (masaüstü Icon::Music ve oynatıcı düğmeleriyle aynı biçimler)
+    val Music = icon("music") { moveTo(9f, 17.5f); verticalLineTo(6f); lineTo(19f, 4f); verticalLineTo(15.5f); circle(6.8f, 17.5f, 2.2f); circle(16.8f, 15.5f, 2.2f); moveTo(9f, 9.5f); lineTo(19f, 7.5f) }
+    val Pause = icon("pause") { moveTo(9f, 6f); verticalLineTo(18f); moveTo(15f, 6f); verticalLineTo(18f) }
+    val SkipNext = icon("next") { moveTo(6.5f, 6.5f); lineTo(14.5f, 12f); lineTo(6.5f, 17.5f); close(); moveTo(17.5f, 6f); verticalLineTo(18f) }
+    val SkipPrev = icon("prev") { moveTo(17.5f, 6.5f); lineTo(9.5f, 12f); lineTo(17.5f, 17.5f); close(); moveTo(6.5f, 6f); verticalLineTo(18f) }
+    val Stop = icon("stop") { moveTo(7f, 7f); horizontalLineTo(17f); verticalLineTo(17f); horizontalLineTo(7f); close() }
+    val Volume = icon("volume") { moveTo(4.5f, 9.5f); horizontalLineTo(8f); lineTo(12.5f, 5.5f); verticalLineTo(18.5f); lineTo(8f, 14.5f); horizontalLineTo(4.5f); close(); moveTo(15.5f, 9f); curveTo(16.5f, 10f, 16.5f, 14f, 15.5f, 15f); moveTo(18f, 6.5f); curveTo(20.5f, 9f, 20.5f, 15f, 18f, 17.5f) }
+    val Radio = icon("radio") { moveTo(4.5f, 9f); horizontalLineTo(19.5f); verticalLineTo(19f); horizontalLineTo(4.5f); close(); moveTo(7f, 9f); lineTo(16f, 4.5f); circle(15.5f, 14f, 2.5f); moveTo(7.5f, 12.5f); horizontalLineTo(10.5f); moveTo(7.5f, 15.5f); horizontalLineTo(10.5f) }
+    val Shuffle = icon("shuffle") { moveTo(4.5f, 7.5f); horizontalLineTo(8f); curveTo(12f, 7.5f, 12f, 16.5f, 16f, 16.5f); horizontalLineTo(19.5f); moveTo(4.5f, 16.5f); horizontalLineTo(8f); curveTo(9.5f, 16.5f, 10.5f, 15.2f, 11.2f, 13.6f); moveTo(12.8f, 10.4f); curveTo(13.5f, 8.8f, 14.5f, 7.5f, 16f, 7.5f); horizontalLineTo(19.5f); moveTo(17f, 5f); lineTo(19.5f, 7.5f); lineTo(17f, 10f); moveTo(17f, 14f); lineTo(19.5f, 16.5f); lineTo(17f, 19f) }
+    val Globe = icon("globe") { circle(12f, 12f, 8f); moveTo(4f, 12f); horizontalLineTo(20f); moveTo(12f, 4f); curveTo(9.5f, 6.5f, 9.5f, 17.5f, 12f, 20f); moveTo(12f, 4f); curveTo(14.5f, 6.5f, 14.5f, 17.5f, 12f, 20f) }
+    val Gamepad = icon("gamepad") { moveTo(7f, 8f); horizontalLineTo(17f); curveTo(19.5f, 8f, 21f, 11f, 21f, 14.5f); curveTo(21f, 17f, 19f, 17.5f, 17.5f, 16f); lineTo(16f, 14.5f); horizontalLineTo(8f); lineTo(6.5f, 16f); curveTo(5f, 17.5f, 3f, 17f, 3f, 14.5f); curveTo(3f, 11f, 4.5f, 8f, 7f, 8f); close(); moveTo(7.5f, 10f); verticalLineTo(13f); moveTo(6f, 11.5f); horizontalLineTo(9f); moveTo(15.5f, 11f); lineTo(15.5f, 11.1f); moveTo(17.5f, 12.5f); lineTo(17.5f, 12.6f) }
+
     fun forKind(kind: String): ImageVector = when (kind) {
         "pvp" -> Sword
         "survival" -> Leaf

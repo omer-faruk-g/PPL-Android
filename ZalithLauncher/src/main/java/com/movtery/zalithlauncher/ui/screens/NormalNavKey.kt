@@ -79,6 +79,11 @@ sealed interface NormalNavKey : TitledNavKey {
         @Contextual override val title: AndroidStringText = androidText(R.string.ppl_nav_skin)
     }
 
+    /** PPL Müzik Merkezi (7.2) */
+    @Serializable data object PplMusic : NormalNavKey {
+        @Contextual override val title: AndroidStringText = androidText(R.string.ppl_nav_music)
+    }
+
     /** 查看日志屏幕 */
     @Serializable data class LogView(
         val logPath: String
