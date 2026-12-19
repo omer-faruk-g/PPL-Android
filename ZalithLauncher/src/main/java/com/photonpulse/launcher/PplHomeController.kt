@@ -228,6 +228,7 @@ class PplHomeController private constructor(private val app: Context) {
             rendererLabel = renderer, ramMb = runCatching { v?.getRamAllocation(app) ?: 0 }.getOrDefault(0),
             safeMode = c.safeMode, catalogName = if (c.catalogId.isNotEmpty()) c.name else "",
             benchable = PplBench.benchable(v),
+            horizonOn = c.horizon,
         )
     }
 

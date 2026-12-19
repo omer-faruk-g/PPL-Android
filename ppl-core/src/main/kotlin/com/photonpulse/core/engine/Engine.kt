@@ -93,6 +93,14 @@ object Engine {
         }
     }
 
+    /**
+     * 7.1 Uzak Ufuk (HybridEngine HorizonConfig): kategori anahtarı. Açıkken telefonda ufuk 20 chunk, gerçek görüş
+     * mesafesi bu oturumda en çok 6 chunk (motorun Android varsayılanları).
+     */
+    fun horizonProperties(on: Boolean): Map<String, String> = mapOf(HORIZON to on.toString())
+
+    const val HORIZON = "hybridengine.horizon"
+
     /** Motorun okuduğu ekran tazeleme hızı özelliği (com.hybridengine.core.DisplayHz). */
     const val DISPLAY_HZ = "hybridengine.displayHz"
 

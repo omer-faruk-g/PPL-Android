@@ -100,4 +100,8 @@ class PplPrefs(context: Context) {
     var rendererPolicy: Int
         get() = p.getInt("rendererPolicy", 0)
         set(v) = p.edit().putInt("rendererPolicy", v).apply()
+    /** 7.1: oyun öne geçince launcher süreci tamamen kapanır (PplGameSleep); oyun bitince launcher yeniden açılır. */
+    var launcherSleep: Boolean
+        get() = p.getBoolean("launcherSleep", true)
+        set(v) = p.edit().putBoolean("launcherSleep", v).apply()
 }

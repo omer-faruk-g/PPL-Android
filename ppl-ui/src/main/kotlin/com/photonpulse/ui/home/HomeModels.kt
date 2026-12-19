@@ -19,6 +19,8 @@ data class CategoryUi(
     val catalogName: String = "",
     /** Tek dokunuşla FPS testi yapılabilir (Fabric'li 1.21.7-1.21.8). */
     val benchable: Boolean = false,
+    /** 7.1: Uzak Ufuk açık (yalnız benchable + motor açıkken gösterilir). */
+    val horizonOn: Boolean = false,
 )
 
 /**
@@ -52,6 +54,8 @@ interface HomeActions {
     /** loader: fabric | forge | neoforge (6.9). */
     fun prepare(mcVersion: String, loader: String)
     fun setEngine(on: Boolean)
+    /** 7.1: Uzak Ufuk anahtarı. */
+    fun setHorizon(on: Boolean) {}
     fun clearSafeMode()
     fun deleteCategory(id: String)
     fun openAccounts()

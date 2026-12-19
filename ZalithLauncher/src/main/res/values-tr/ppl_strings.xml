@@ -155,6 +155,8 @@
     <string name="ppl_mc_no_engine">%1$s için HybridEngine yok (Fabric 1.14 öncesinde Android\'de yok). Bu sürüm saf Minecraft olarak açılır.</string>
     <!-- Tek dokunuşla FPS testi (PPL Bench) -->
     <string name="ppl_home_fps_test">FPS testi</string>
+    <string name="ppl_home_horizon">Uzak Ufuk</string>
+    <string name="ppl_home_horizon_hint">Uzak arazi hafif ağla, gerçek görüş mesafesi 6: daha çok FPS</string>
     <string name="ppl_bench_starting">FPS testi: bir test dünyası kurulur ve kamera 60 sn sabit bir yolda uçar (toplam yaklaşık 2 dakika). Ekrana dokunmayın. Oyun kendiliğinden kapanır.</string>
     <string name="ppl_bench_unsupported">FPS testi için hazırlanmış, Fabric\'li bir Minecraft 1.21.7 ya da 1.21.8 kategorisi gerekir.</string>
     <string name="ppl_bench_missing">Uygulamanın bu derlemesinde FPS testi modülü yok.</string>

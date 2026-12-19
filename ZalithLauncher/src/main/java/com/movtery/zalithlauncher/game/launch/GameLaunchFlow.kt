@@ -270,6 +270,8 @@ class GameLaunchFlow(scope: CoroutineScope) {
                             .build()
                     )
                 }
+                // PPL 7.1: oyun öne geçince launcher süreci tamamen uyur (indirme/güncelleme sürerken beklenir)
+                com.photonpulse.launcher.PplGameSleep.arm(context)
                 runGame(context, version, account)
                 exitActivity()
             }

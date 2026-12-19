@@ -192,6 +192,20 @@ private fun CategoryCard(
                         colors = SwitchDefaults.colors(checkedTrackColor = c.sage, checkedThumbColor = c.onSage),
                     )
                 }
+                if (cat.benchable && cat.engineOn) {  // 7.1 Uzak Ufuk (Fabric 1.21.7-1.21.8)
+                    Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(PplIcons.Star, null, tint = c.textMuted, modifier = Modifier.size(18.dp))
+                        Column(Modifier.padding(start = 10.dp).weight(1f)) {
+                            Text(s["ppl_home_horizon"], color = c.textMuted, fontSize = 14.sp)
+                            Text(s["ppl_home_horizon_hint"], fontSize = 12.sp, color = c.textMuted, maxLines = 2,
+                                overflow = TextOverflow.Ellipsis)
+                        }
+                        Switch(
+                            checked = cat.horizonOn, onCheckedChange = { actions.setHorizon(it) }, enabled = !busy,
+                            colors = SwitchDefaults.colors(checkedTrackColor = c.sage, checkedThumbColor = c.onSage),
+                        )
+                    }
+                }
                 InfoRow(PplIcons.Star, s["ppl_home_version"], listOf(cat.mcVersion, cat.loader).filter { it.isNotEmpty() }.joinToString(" · "))
                 InfoRow(PplIcons.Catalog, s["ppl_home_mods"], cat.modCount.toString())
                 if (cat.rendererLabel.isNotEmpty()) InfoRow(PplIcons.Chip, s["ppl_home_renderer"], cat.rendererLabel)

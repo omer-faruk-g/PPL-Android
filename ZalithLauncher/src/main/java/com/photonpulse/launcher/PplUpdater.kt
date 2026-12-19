@@ -41,6 +41,8 @@ object PplUpdater {
     /** 6.7.1 Hakkında ekranı: "" | "checking" | "latest:<sürüm>" | "available:<sürüm>" | "failed". */
     val note: StateFlow<String> = _note.asStateFlow()
     @Volatile private var running = false
+    /** 7.1 launcher uykusu: denetim/indirme sürerken launcher süreci kapanmaz. */
+    val busy: Boolean get() = running
     @Volatile private var apk: File? = null
     @Volatile private var dismissedVersion: String? = null
 

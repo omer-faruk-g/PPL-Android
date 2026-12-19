@@ -102,6 +102,7 @@ private fun Home(
         override fun addCategory(name: String, kind: String) = ctl.add(strings, name, kind)
         override fun prepare(mcVersion: String, loader: String) { sel?.let { ctl.prepare(strings, it.id, mcVersion, loader = loader) } }
         override fun setEngine(on: Boolean) { sel?.let { ctl.update(it.copy(engine = on)) } }
+        override fun setHorizon(on: Boolean) { sel?.let { ctl.update(it.copy(horizon = on)) } }
         override fun clearSafeMode() { sel?.let { ctl.update(it.copy(safeMode = false)) } }
         override fun deleteCategory(id: String) = ctl.delete(id)
         override fun openAccounts() = toAccounts()

@@ -12,6 +12,8 @@ data class Category(
     val versionName: String = "",
     /** HybridEngine bu kategoride açık mı (yeni kategoride varsayılan açık). */
     val engine: Boolean = true,
+    /** 7.1: HybridEngine Uzak Ufuk (uzak arazi hafif ağla, gerçek görüş mesafesi 6). Eski kayıtlarda yok = kapalı. */
+    val horizon: Boolean = false,
     /** Önceki açılış motor yüzünden çöktüyse true: oyuna ppl.safeMode=true geçer. */
     val safeMode: Boolean = false,
     val catalogId: String = "",
