@@ -141,6 +141,7 @@ fun main(args: Array<String>) {
     shot(out, "18-home-forge-english", true, en) {
         PplHomeScreen(home.copy(selectedId = "survival"), NoHome, initialMc = "1.20.1", initialLoader = "forge")
     }
+    shots70(out, tr, en) { o, n, d, l, c -> shot(o, n, d, l, content = c) }
     val mcList = McListUi(sampleVersions)
     shot(out, "15-tum-surumler", true, tr, w = 560, h = 560) {
         Column(Modifier.padding(24.dp)) { GlassCard(Modifier.fillMaxWidth()) { McAllVersionsBody("1.21.8", mcList, {}, {}) } }

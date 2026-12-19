@@ -665,6 +665,31 @@ private fun NavigationUI(
                         }
                     )
                 }
+                entry<NormalNavKey.PplAccounts> {
+                    val stack = screenBackStackModel.mainScreen.backStack
+                    com.photonpulse.launcher.PplAccountsRoute(
+                        dark = com.movtery.zalithlauncher.setting.enums.isLauncherInDarkTheme(),
+                        back = { if (stack.size > 1) stack.removeAt(stack.lastIndex) else toMainScreen() },
+                        openMicrosoft = {
+                            screenBackStackModel.mainScreen.navigateTo(
+                                NormalNavKey.AccountManager(com.movtery.zalithlauncher.ui.screens.content.FirstLoginMenu.MICROSOFT)
+                            )
+                        },
+                        openAdvanced = {
+                            screenBackStackModel.mainScreen.navigateTo(
+                                NormalNavKey.AccountManager(com.movtery.zalithlauncher.ui.screens.content.FirstLoginMenu.NONE)
+                            )
+                        },
+                        openSkinEditor = { screenBackStackModel.mainScreen.navigateTo(NormalNavKey.PplSkinEditor) },
+                    )
+                }
+                entry<NormalNavKey.PplSkinEditor> {
+                    val stack = screenBackStackModel.mainScreen.backStack
+                    com.photonpulse.launcher.PplSkinEditorRoute(
+                        dark = com.movtery.zalithlauncher.setting.enums.isLauncherInDarkTheme(),
+                        back = { if (stack.size > 1) stack.removeAt(stack.lastIndex) else toMainScreen() },
+                    )
+                }
                 entry<NormalNavKey.LogView> { key ->
                     LogViewScreen(
                         key = key,

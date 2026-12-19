@@ -42,6 +42,14 @@ class I18nTest {
         listOf("pvp", "survival", "smp", "custom").forEach { used += "ppl_kind_$it" }
         listOf("pvp", "survival", "smp", "lowend", "mobile").forEach { used += "ppl_tag_$it" }
         (0..2).forEach { used += "ppl_welcome_title_$it"; used += "ppl_welcome_body_$it" }
+        // v7.0 skin editörü ve hesaplar
+        listOf("head", "body", "right_arm", "left_arm", "right_leg", "left_leg").forEach { used += "ppl_skin_part_$it" }
+        listOf("pencil", "eraser", "fill", "picker", "darken", "lighten").forEach { used += "ppl_skin_tool_$it" }
+        com.photonpulse.core.skin.SkinTemplates.all.forEach { used += "ppl_skin_tpl_${it.key}" }
+        com.photonpulse.core.account.AccType.entries.forEach { used += "ppl_acc_type_${it.key}" }
+        listOf("offline", "password", "mail").forEach { used += "ppl_acc_hint_$it" }
+        listOf("code", "not_registered", "bridge", "https", "offline", "server", "blocked", "busy", "verify_code", "expired")
+            .forEach { used += "ppl_pc_err_$it" }
         used.removeAll { it.endsWith("_") }  // "ppl_kind_" + tür gibi önekler: aileler yukarıda tek tek eklendi
         val missing = used.filterNot { it in en }.sorted()
         assertTrue("eksik anahtarlar: $missing", missing.isEmpty())

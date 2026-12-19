@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -221,7 +222,16 @@ private fun AccountCard(account: String?, deviceLine: String, actions: HomeActio
                     overflow = TextOverflow.Ellipsis)
                 Text(if (account == null) s["ppl_home_add_account"] else s["ppl_home_switch_account"], color = c.textMuted, fontSize = 12.sp)
             }
-            Icon(PplIcons.ChevronRight, null, tint = c.textMuted, modifier = Modifier.size(20.dp))
+            // v7.0: skin editörü kısayolu
+            Row(
+                Modifier.clip(PplShapeTokens.Chip).border(1.dp, c.line, PplShapeTokens.Chip)
+                    .clickable { actions.openSkinEditor() }.padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(PplIcons.Brush, null, tint = c.sageInk, modifier = Modifier.size(18.dp))
+                Text(s["ppl_home_skin"], color = c.text, fontSize = 13.sp, maxLines = 1)
+            }
+            Icon(PplIcons.ChevronRight, null, tint = c.textMuted, modifier = Modifier.padding(start = 6.dp).size(20.dp))
         }
         if (deviceLine.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))

@@ -3,7 +3,7 @@
 **Unofficial Modified Version** of [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) ·
 Zalith Launcher 2 tabanlı **resmi olmayan değiştirilmiş sürüm**.
 
-Photon Pulse Launcher (PPL) 6.9.0, masaüstü PPL'nin Android istemcisidir. Oyun başlatma, Java çalışma ortamı, LWJGL,
+Photon Pulse Launcher (PPL) 7.0.0, masaüstü PPL'nin Android istemcisidir. Oyun başlatma, Java çalışma ortamı, LWJGL,
 çiziciler (renderer) ve dokunmatik kontroller Zalith Launcher 2'den gelir; arayüz, kimlik ve PPL özellikleri yenidir.
 
 ## 🇹🇷 Türkçe
@@ -27,6 +27,15 @@ Photon Pulse Launcher (PPL) 6.9.0, masaüstü PPL'nin Android istemcisidir. Oyun
 - **Forge / NeoForge ve mod arama (6.9.0):** "Hazırla" ekranında Fabric yanında Forge (1.12.2+) ve NeoForge (1.20.1+)
   seçilebilir; Zalith'in kendi kurucusu kullanılır, HybridEngine bu kategorilerde kapalı kalır. Ana ekranda Katalog'un
   yanında "Mod ara" Modrinth / CurseForge arama ekranını seçili kategori için açar.
+- **Skin editörü (7.0.0):** Telefonda skin çiz: 3B önizleme (döndür ya da doğrudan modelin üstüne boya), parça parça
+  büyük pikselli doku (baş, gövde, kollar, bacaklar; iç ve dış katman), kalem, silgi, kova, damlalık, koyulaştır/aydınlat,
+  sağ-sol ayna, geri al/yinele, klasik/ince model, özgün PPL şablonları, PNG aç/kaydet (eski 64x32 skin'ler 64x64'e
+  çevrilir). "Uygula" yerel hesapta skin'i hesaba yazar (oyunda sen görürsün; sunucuda SkinsRestorer varsa /skin ile
+  paylaşılır), Microsoft hesabında Mojang'a resmi yükleme yapar (herkes görür).
+- **Hesap ekranı (7.0.0):** Masaüstü PPL'deki 5 hesap türü: Şifresiz, Şifreli, Mail (e-posta + şifre), Microsoft ve
+  PhotonChat (5 haneli kod, uygulamada onay + doğrulama kodu, sonra hesap oluşturma). Şifre ve e-posta yalnız telefonda
+  durur (PBKDF2-HMAC-SHA256, 100 000 tur); Şifreli/Mail hesabın şifresi Oyna'da bir kez sorulur. Zalith'in hesap ekranı
+  "Gelişmiş" altında kalır (başka giriş sunucuları, pelerin).
 - **Hesaplar:** Yerel (çevrimdışı) hesap hazır. Microsoft girişi masaüstü PPL ile aynı Azure uygulama kimliğini kullanır:
   CI'da depo değişkeni `PPL_MS_CLIENT_ID` (ya da gizli `OAUTH_CLIENT_ID`) derlemeye girer. Zalith'in kimliği kullanılmaz.
 
@@ -45,13 +54,17 @@ birim testlerini çalıştırır; APK yüklenmez.
 
 ## 🇬🇧 English
 
-PPL 6.9.0 is the Android client of Photon Pulse Launcher (from 6.5.0 it updates itself: the new APK comes from the
+PPL 7.0.0 is the Android client of Photon Pulse Launcher (from 6.5.0 it updates itself: the new APK comes from the
 website's live build server, its SHA-256 is checked against GitHub and Android's own install screen confirms it): categories with isolated game folders, one-tap
 Fabric + HybridEngine setup, a 3-step welcome with GPU/Vulkan detection, and the PPL Catalog market (mobile packs first,
 every file checked against SHA-512 and SHA-256). 6.9.0 adds Forge / NeoForge categories (Zalith's own installer,
 HybridEngine stays off there), a "Find mods" button next to the Catalog (Modrinth / CurseForge search for the selected
 category) and Microsoft sign-in with the same Azure app ID as desktop PPL (repository variable `PPL_MS_CLIENT_ID`). Game launching, the Java runtime, LWJGL, renderers and touch controls
-come from Zalith Launcher 2. No binaries are stored in this repository; see "Derleme" above.
+come from Zalith Launcher 2. 7.0.0 adds a skin editor (3D preview you can rotate or paint on, per-part pixel grid with
+inner/outer layers, pencil/eraser/fill/eyedropper/darken/lighten, left-right mirror, undo/redo, classic/slim, original PPL
+templates, PNG open/save; "Apply" writes the skin to a local account or uploads it to Mojang for a Microsoft account) and
+the desktop account screen with the same five account types: no password, password, mail, Microsoft and PhotonChat
+(passwords stay on the phone as PBKDF2 hashes and are asked once when you press Play). No binaries are stored in this repository; see "Derleme" above.
 
 ## Lisans ve atıf / License and attribution
 

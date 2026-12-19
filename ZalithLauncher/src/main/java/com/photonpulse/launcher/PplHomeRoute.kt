@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
@@ -19,6 +20,7 @@ import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.setting.RendererSettings
 import com.movtery.zalithlauncher.setting.enums.DarkMode
 import com.photonpulse.core.device.DeviceProfile
+import com.photonpulse.ui.accounts.PplUnlockDialog
 import com.photonpulse.ui.common.LocalPplStrings
 import com.photonpulse.ui.common.PplBackdrop
 import com.photonpulse.ui.home.HomeActions
@@ -29,6 +31,7 @@ import com.photonpulse.ui.welcome.PplWelcomeScreen
 import com.photonpulse.ui.welcome.WelcomeActions
 import com.photonpulse.ui.welcome.WelcomeUi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
@@ -41,6 +44,7 @@ fun PplHomeRoute(
     openVersionSettings: (Version) -> Unit,
     openCatalog: () -> Unit,
     openModSearch: () -> Unit = {},
+    openSkinEditor: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val ctl = remember { PplHomeController.get(context) }
@@ -60,7 +64,7 @@ fun PplHomeRoute(
             if (!onboarded) {
                 Welcome(context, ctl, prefs, dark) { onboarded = true }
             } else {
-                Home(ctl, strings, onLaunchGame, openAccounts, openVersionSettings, openCatalog, openModSearch)
+                Home(ctl, strings, onLaunchGame, openAccounts, openVersionSettings, openCatalog, openModSearch, openSkinEditor)
             }
         }
     }
@@ -75,8 +79,15 @@ private fun Home(
     toVersionSettings: (Version) -> Unit,
     toCatalog: () -> Unit,
     toModSearch: () -> Unit,
+    toSkinEditor: () -> Unit,
 ) {
     val st by ctl.state.collectAsStateWithLifecycle()
+    val accCtx = LocalContext.current
+    val accCtl = remember { PplAccountsController.get(accCtx) }
+    val scope = rememberCoroutineScope()
+    /** v7.0: Şifreli/Mail hesabın şifresi girilince sürecek işlem (Oyna ya da FPS testi). */
+    var unlockThen by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var unlockWrong by remember { mutableStateOf(false) }
     val versions by VersionsManager.versions.collectAsStateWithLifecycle()
     val account by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
     val update by PplUpdater.ui.collectAsStateWithLifecycle()
@@ -94,6 +105,7 @@ private fun Home(
         override fun clearSafeMode() { sel?.let { ctl.update(it.copy(safeMode = false)) } }
         override fun deleteCategory(id: String) = ctl.delete(id)
         override fun openAccounts() = toAccounts()
+        override fun openSkinEditor() = toSkinEditor()
         override fun openVersionSettings() { ctl.versionOf(sel)?.let(toVersionSettings) }
         override fun openCatalog() = toCatalog()
         override fun openModSearch() {  // 6.9: önce seçili kategoriyi ZL2'nin geçerli sürümü yap (mod oraya kurulur)
@@ -105,6 +117,7 @@ private fun Home(
         override fun dismissUpdate() = PplUpdater.dismiss()
         override fun loadMcVersions() = ctl.loadMcVersions()
         override fun fpsTest() {
+            if (accCtl.needsUnlock(account)) { unlockWrong = false; unlockThen = { fpsTest() }; return }
             val c = sel ?: return
             val v = ctl.versionOf(c)
             when {
@@ -121,6 +134,7 @@ private fun Home(
             }
         }
         override fun play() {
+            if (accCtl.needsUnlock(account)) { unlockWrong = false; unlockThen = { play() }; return }
             val c = sel ?: return
             val v = ctl.versionOf(c)
             when {
@@ -135,6 +149,15 @@ private fun Home(
             }
         }
     })
+    val then = unlockThen
+    val acc = account
+    if (then != null && acc != null) {
+        PplUnlockDialog(acc.username, unlockWrong, onUnlock = { pass ->
+            scope.launch {
+                if (accCtl.unlock(acc, pass)) { unlockThen = null; then() } else unlockWrong = true
+            }
+        }, onDismiss = { unlockThen = null })
+    }
 }
 
 @Composable

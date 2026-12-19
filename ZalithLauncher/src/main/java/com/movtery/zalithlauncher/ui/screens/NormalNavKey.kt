@@ -69,6 +69,16 @@ sealed interface NormalNavKey : TitledNavKey {
         @Contextual override val title: AndroidStringText = androidText(R.string.ppl_nav_catalog)
     }
 
+    /** PPL hesaplar (v7.0: masaüstündeki 5 hesap türü) */
+    @Serializable data object PplAccounts : NormalNavKey {
+        @Contextual override val title: AndroidStringText = androidText(R.string.ppl_nav_accounts)
+    }
+
+    /** PPL skin editörü (v7.0) */
+    @Serializable data object PplSkinEditor : NormalNavKey {
+        @Contextual override val title: AndroidStringText = androidText(R.string.ppl_nav_skin)
+    }
+
     /** 查看日志屏幕 */
     @Serializable data class LogView(
         val logPath: String

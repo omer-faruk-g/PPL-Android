@@ -144,10 +144,11 @@ fun LauncherScreen(
         com.photonpulse.launcher.PplHomeRoute(
             dark = isLauncherInDarkTheme(),
             onLaunchGame = { version -> onLaunchGame(version) },
-            openAccounts = {
-                backStackViewModel.mainScreen.navigateTo(
-                    screenKey = NormalNavKey.AccountManager(FirstLoginMenu.NONE)
-                )
+            openAccounts = {  // v7.0: masaüstündeki gibi PPL hesap ekranı (Zalith'in ekranı "Gelişmiş" altında)
+                backStackViewModel.mainScreen.navigateTo(screenKey = NormalNavKey.PplAccounts)
+            },
+            openSkinEditor = {
+                backStackViewModel.mainScreen.navigateTo(screenKey = NormalNavKey.PplSkinEditor)
             },
             openVersionSettings = navigateToVersions,
             openCatalog = {

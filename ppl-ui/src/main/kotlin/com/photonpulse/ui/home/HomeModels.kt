@@ -55,6 +55,8 @@ interface HomeActions {
     fun clearSafeMode()
     fun deleteCategory(id: String)
     fun openAccounts()
+    /** v7.0: skin editörü. */
+    fun openSkinEditor() {}
     fun openVersionSettings()
     fun openCatalog()
     /** 6.9: ZL2'nin Modrinth / CurseForge mod arama ekranı (seçili kategoriye kurar). */
