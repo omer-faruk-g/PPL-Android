@@ -441,4 +441,21 @@
     <string name="ppl_handoff_version_warn">Note: the world is from Minecraft %1$s, this category is %2$s.</string>
     <string name="ppl_handoff_failed">Handoff failed: %1$s</string>
     <string name="ppl_handoff_game_running">Close the game first.</string>
+
+    <!-- v7.8 PPL Röle: davet koduyla arkadaşın dünyasına katıl -->
+    <string name="ppl_join_button">Join a friend</string>
+    <string name="ppl_join_title">Join a friend\'s world</string>
+    <string name="ppl_join_body">Paste the invite code your friend got from PPL on their computer (Friends > Share on the Internet). No router setup needed, works on mobile data too.</string>
+    <string name="ppl_join_code">Invite code (PPL-XXXX-XXXX-XXXX-XXXX)</string>
+    <string name="ppl_join_go">Join</string>
+    <string name="ppl_join_bad_code">This is not a valid PPL invite code</string>
+    <string name="ppl_join_checking">Checking the invite code…</string>
+    <string name="ppl_join_same_version">Pick a category with the same Minecraft version as your friend.</string>
+    <string name="ppl_relay_no_room">No world is open with this code. The code may be wrong or your friend stopped sharing.</string>
+    <string name="ppl_relay_unreachable">Could not reach PPL Relay. Check your internet connection.</string>
+    <string name="ppl_relay_bad_url">Invalid relay address</string>
+    <string name="ppl_relay_full">This world is full (at most 8 friends at a time).</string>
+    <string name="ppl_relay_host_silent">Your friend\'s PPL did not answer.</string>
+    <string name="ppl_relay_active">PPL Relay connected: %1$s</string>
+    <string name="ppl_relay_stop">Disconnect</string>
 </resources>

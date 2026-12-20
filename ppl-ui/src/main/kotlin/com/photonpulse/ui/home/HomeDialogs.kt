@@ -59,6 +59,36 @@ fun AddCategoryDialog(onDismiss: () -> Unit, onCreate: (name: String, kind: Stri
     )
 }
 
+/** v7.8 PPL Röle: davet kodu girişi. Kod biçimi denetlenir, oda varlığı launcher tarafında. */
+@Composable
+fun JoinFriendDialog(onDismiss: () -> Unit, onJoin: (code: String) -> Unit) {
+    val s = LocalPplStrings.current
+    val c = LocalPplColors.current
+    var text by remember { mutableStateOf("") }
+    val code = com.photonpulse.core.relay.RelayCode.parse(text)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = PplShapeTokens.Card,
+        containerColor = c.dialog,
+        title = { Text(s["ppl_join_title"], color = c.text) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(s["ppl_join_body"], color = c.textMuted, fontSize = 13.sp)
+                OutlinedTextField(
+                    value = text, onValueChange = { if (it.length <= 40) text = it }, singleLine = true,
+                    label = { Text(s["ppl_join_code"]) }, shape = PplShapeTokens.Button, modifier = Modifier.fillMaxWidth(),
+                    isError = text.isNotBlank() && code == null,
+                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = c.sage, cursorColor = c.sageInk, focusedLabelColor = c.sageInk),
+                )
+                if (text.isNotBlank() && code == null) Text(s["ppl_join_bad_code"], color = c.terracottaInk, fontSize = 12.sp)
+                Text(s["ppl_join_same_version"], color = c.textMuted, fontSize = 12.sp)
+            }
+        },
+        confirmButton = { PplButton(s["ppl_join_go"], { code?.let(onJoin) }, enabled = code != null, icon = PplIcons.Play, height = 44.dp) },
+        dismissButton = { PplButton(s["ppl_cancel"], onDismiss, style = PplButtonStyle.Ghost, height = 44.dp) },
+    )
+}
+
 @Composable
 fun ConfirmDialog(title: String, body: String, confirm: String, onDismiss: () -> Unit, onConfirm: () -> Unit, warm: Boolean = true) {
     val s = LocalPplStrings.current

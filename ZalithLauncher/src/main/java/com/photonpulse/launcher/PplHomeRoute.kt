@@ -47,6 +47,8 @@ fun PplHomeRoute(
     openSkinEditor: () -> Unit = {},
     openMusic: () -> Unit = {},
     openHandoff: () -> Unit = {},
+    /** v7.8 PPL Röle: sürümü belirli bir adrese doğrudan bağlanarak başlatır (quickPlay). */
+    onPlayServer: (Version, String) -> Unit = { v, _ -> onLaunchGame(v) },
 ) {
     val context = LocalContext.current
     val ctl = remember { PplHomeController.get(context) }
@@ -66,7 +68,7 @@ fun PplHomeRoute(
             if (!onboarded) {
                 Welcome(context, ctl, prefs, dark) { onboarded = true }
             } else {
-                Home(ctl, strings, onLaunchGame, openAccounts, openVersionSettings, openCatalog, openModSearch, openSkinEditor, openMusic, openHandoff)
+                Home(ctl, strings, onLaunchGame, openAccounts, openVersionSettings, openCatalog, openModSearch, openSkinEditor, openMusic, openHandoff, onPlayServer)
             }
         }
     }
@@ -84,6 +86,7 @@ private fun Home(
     toSkinEditor: () -> Unit,
     toMusic: () -> Unit,
     toHandoff: () -> Unit,
+    onPlayServer: (Version, String) -> Unit,
 ) {
     val st by ctl.state.collectAsStateWithLifecycle()
     val accCtx = LocalContext.current
@@ -100,7 +103,9 @@ private fun Home(
     val music = remember { PplMusicController.get(context) }
     val musicUi by music.state.collectAsStateWithLifecycle()
     val cats = remember(st, versions) { ctl.ui(st, strings) }
-    val ui = HomeUi(cats, st.store.selected, account?.username, ctl.deviceLine(), st.busy, st.banner, update, mcList, musicUi.now)
+    val relay by PplRelay.ui.collectAsStateWithLifecycle()
+    val ui = HomeUi(cats, st.store.selected, account?.username, ctl.deviceLine(), st.busy, st.banner, update, mcList, musicUi.now,
+        relayCode = relay.code, relayBusy = relay.busy)
     val sel = st.store.categories.firstOrNull { it.id == ui.selected?.id }
 
     PplHomeScreen(ui, object : HomeActions {
@@ -127,6 +132,26 @@ private fun Home(
             toModSearch()
         }
         override fun dismissBanner() = ctl.banner(null)
+        override fun stopRelay() = PplRelay.stop()
+        override fun joinFriend(code: String) {
+            if (accCtl.needsUnlock(account)) { unlockWrong = false; unlockThen = { joinFriend(code) }; return }
+            val c = sel ?: return
+            val v = ctl.versionOf(c)
+            when {
+                v == null -> ctl.banner(strings["ppl_home_not_ready"])
+                account == null -> { ctl.banner(strings["ppl_home_need_account"]); toAccounts() }
+                else -> {
+                    ctl.banner(strings["ppl_join_checking"])
+                    PplRelay.join(code, onReady = { port ->
+                        ctl.banner(null)
+                        PplBench.cancel(v)
+                        VersionsManager.saveCurrentVersion(v.getVersionName())
+                        ctl.beforeLaunch(c, v)
+                        onPlayServer(v, "127.0.0.1:$port")
+                    }, onError = { key -> ctl.banner(strings[key]) })
+                }
+            }
+        }
         override fun updateAction() = PplUpdater.action(context)
         override fun dismissUpdate() = PplUpdater.dismiss()
         override fun loadMcVersions() = ctl.loadMcVersions()

@@ -441,4 +441,21 @@
     <string name="ppl_handoff_version_warn">Not: dünya Minecraft %1$s sürümünden, bu kategori %2$s.</string>
     <string name="ppl_handoff_failed">Devir olmadı: %1$s</string>
     <string name="ppl_handoff_game_running">Önce oyunu kapat.</string>
+
+    <!-- v7.8 PPL Röle: davet koduyla arkadaşın dünyasına katıl -->
+    <string name="ppl_join_button">Arkadaşa katıl</string>
+    <string name="ppl_join_title">Arkadaşının dünyasına katıl</string>
+    <string name="ppl_join_body">Arkadaşının bilgisayardaki PPL\'den aldığı davet kodunu yapıştır (Arkadaşlar > İnternette Paylaş). Modem ayarı gerekmez, mobil veriyle de çalışır.</string>
+    <string name="ppl_join_code">Davet kodu (PPL-XXXX-XXXX-XXXX-XXXX)</string>
+    <string name="ppl_join_go">Katıl</string>
+    <string name="ppl_join_bad_code">Bu geçerli bir PPL davet kodu değil</string>
+    <string name="ppl_join_checking">Davet kodu denetleniyor…</string>
+    <string name="ppl_join_same_version">Arkadaşınla aynı Minecraft sürümündeki kategoriyi seç.</string>
+    <string name="ppl_relay_no_room">Bu kodla açık bir dünya yok. Kod yanlış olabilir ya da arkadaşın paylaşımı durdurdu.</string>
+    <string name="ppl_relay_unreachable">PPL Röle\'ye ulaşılamadı. İnternet bağlantını denetle.</string>
+    <string name="ppl_relay_bad_url">Röle adresi geçersiz</string>
+    <string name="ppl_relay_full">Bu dünya dolu (aynı anda en çok 8 arkadaş).</string>
+    <string name="ppl_relay_host_silent">Arkadaşının PPL\'i yanıt vermedi.</string>
+    <string name="ppl_relay_active">PPL Röle bağlı: %1$s</string>
+    <string name="ppl_relay_stop">Bağlantıyı kes</string>
 </resources>

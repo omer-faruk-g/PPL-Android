@@ -45,6 +45,10 @@ data class HomeUi(
     val mcList: McListUi = McListUi(),
     /** 7.2 Müzik Merkezi mini çalar (hesap kartının altında). */
     val music: com.photonpulse.ui.music.MusicNowUi = com.photonpulse.ui.music.MusicNowUi(),
+    /** v7.8 PPL Röle: açık konuk bağlantısının kodu (PPL-XXXX-...), yoksa null. */
+    val relayCode: String? = null,
+    /** v7.8: davet kodu denetlenirken true. */
+    val relayBusy: Boolean = false,
 ) {
     val selected: CategoryUi? get() = categories.firstOrNull { it.id == selectedId } ?: categories.firstOrNull()
 }
@@ -81,4 +85,7 @@ interface HomeActions {
     fun openHandoff() {}
     fun musicToggle() {}
     fun musicNext() {}
+    /** v7.8 PPL Röle: masaüstünde "İnternette Paylaş" ile açılan dünyaya davet koduyla katıl. */
+    fun joinFriend(code: String) {}
+    fun stopRelay() {}
 }

@@ -144,6 +144,7 @@ fun LauncherScreen(
         com.photonpulse.launcher.PplHomeRoute(
             dark = isLauncherInDarkTheme(),
             onLaunchGame = { version -> onLaunchGame(version) },
+            onPlayServer = { version, address -> onQuickPlayServer(version, address) },  // v7.8 PPL Röle
             openAccounts = {  // v7.0: masaüstündeki gibi PPL hesap ekranı (Zalith'in ekranı "Gelişmiş" altında)
                 backStackViewModel.mainScreen.navigateTo(screenKey = NormalNavKey.PplAccounts)
             },

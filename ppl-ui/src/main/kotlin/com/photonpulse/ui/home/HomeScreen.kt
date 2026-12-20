@@ -73,6 +73,7 @@ fun PplHomeScreen(
     val c = LocalPplColors.current
     var adding by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<CategoryUi?>(null) }
+    var joining by remember { mutableStateOf(false) }
     Column(modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             CategoryBar(ui, actions, onAdd = { adding = true }, modifier = Modifier.weight(1f))
@@ -111,6 +112,18 @@ fun PplHomeScreen(
                     PplButton(s["ppl_home_mod_search"], { actions.openModSearch() }, Modifier.weight(1f), PplIcons.Search,
                         PplButtonStyle.Ghost, enabled = ui.busy == null && sel?.ready == true, height = 44.dp)
                 }
+                // v7.8 PPL Röle: bilgisayardaki arkadaşın dünyasına davet koduyla katıl
+                PplButton(s["ppl_join_button"], { joining = true }, Modifier.fillMaxWidth(), PplIcons.Globe,
+                    PplButtonStyle.Ghost, enabled = ui.busy == null && sel?.ready == true && !ui.relayBusy, height = 44.dp)
+                ui.relayCode?.let { code ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(PplIcons.Globe, null, tint = c.sageInk, modifier = Modifier.size(18.dp))
+                        Text(s.fmt("ppl_relay_active", code), color = c.textMuted, fontSize = 13.sp, maxLines = 1,
+                            overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(s["ppl_relay_stop"], color = c.terracottaInk, fontSize = 13.sp,
+                            modifier = Modifier.clip(PplShapeTokens.Chip).clickable { actions.stopRelay() }.padding(6.dp))
+                    }
+                }
                 }
                 ui.busy?.let { b ->
                     Text(b.label, color = c.textMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -129,6 +142,7 @@ fun PplHomeScreen(
             }
         }
     }
+    if (joining) JoinFriendDialog(onDismiss = { joining = false }, onJoin = { joining = false; actions.joinFriend(it) })
     if (adding) AddCategoryDialog(onDismiss = { adding = false }, onCreate = { n, k -> adding = false; actions.addCategory(n, k) })
     confirmDelete?.let { cat ->
         ConfirmDialog(
