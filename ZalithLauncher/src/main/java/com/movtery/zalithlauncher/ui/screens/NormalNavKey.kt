@@ -79,6 +79,11 @@ sealed interface NormalNavKey : TitledNavKey {
         @Contextual override val title: AndroidStringText = androidText(R.string.ppl_nav_skin)
     }
 
+    /** PPL Dünya Devri (7.4): PC <-> telefon */
+    @Serializable data object PplHandoff : NormalNavKey {
+        @Contextual override val title: AndroidStringText = androidText(R.string.ppl_nav_handoff)
+    }
+
     /** PPL Müzik Merkezi (7.2) */
     @Serializable data object PplMusic : NormalNavKey {
         @Contextual override val title: AndroidStringText = androidText(R.string.ppl_nav_music)

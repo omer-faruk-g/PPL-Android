@@ -150,6 +150,9 @@ fun LauncherScreen(
             openSkinEditor = {
                 backStackViewModel.mainScreen.navigateTo(screenKey = NormalNavKey.PplSkinEditor)
             },
+            openHandoff = {  // 7.4 Dünya Devri (PC <-> telefon)
+                backStackViewModel.mainScreen.navigateTo(screenKey = NormalNavKey.PplHandoff)
+            },
             openMusic = {  // 7.2 Müzik Merkezi
                 backStackViewModel.mainScreen.navigateTo(screenKey = NormalNavKey.PplMusic)
             },

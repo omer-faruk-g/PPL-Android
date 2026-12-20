@@ -44,6 +44,7 @@ okio = "3.18.2"
 processPhoenix = "3.0.0"
 proxyClientAndroid = "0.0.5"
 reorderable = "3.1.0"
+zxing-embedded = "4.3.0"
 room = "2.8.5"
 toml4j = "0.7.2"
 xz = "1.12"
@@ -133,6 +134,7 @@ okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 process-phoenix = { module = "com.jakewharton:process-phoenix", version.ref = "processPhoenix" }
 proxy-client-android = { module = "top.fifthlight.touchcontroller:proxy-client-android", version.ref = "proxyClientAndroid" }
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
+zxing-embedded = { module = "com.journeyapps:zxing-android-embedded", version.ref = "zxing-embedded" }
 sqlcipher-android = { module = "net.zetetic:sqlcipher-android", version.ref = "sqlcipher" }
 toml4j = { module = "com.moandjiezana.toml:toml4j", version.ref = "toml4j" }
 xz = { module = "org.tukaani:xz", version.ref = "xz" }

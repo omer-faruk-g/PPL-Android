@@ -77,6 +77,8 @@ interface HomeActions {
     fun fpsTest() {}
     /** 7.2 Müzik Merkezi: ekranı aç, mini çalardan duraklat / sonraki. */
     fun openMusic() {}
+    /** 7.4 Dünya Devri: PC <-> telefon (seçili kategorinin dünyaları). */
+    fun openHandoff() {}
     fun musicToggle() {}
     fun musicNext() {}
 }

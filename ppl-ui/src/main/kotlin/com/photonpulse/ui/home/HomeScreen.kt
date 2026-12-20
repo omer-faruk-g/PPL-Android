@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -75,6 +76,8 @@ fun PplHomeScreen(
     Column(modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             CategoryBar(ui, actions, onAdd = { adding = true }, modifier = Modifier.weight(1f))
+            // 7.4 Dünya Devri (PC <-> telefon): üst satırda kısa düğme, kategori kartına yer açmak için
+            HandoffChip { actions.openHandoff() }
             // 7.2 Müzik Merkezi mini çalar: üst satırda, her zaman görünür
             PplMusicMini(ui.music, open = { actions.openMusic() }, toggle = { actions.musicToggle() }, next = { actions.musicNext() })
         }
@@ -132,6 +135,20 @@ fun PplHomeScreen(
             title = s.fmt("ppl_delete_title", cat.name), body = s["ppl_delete_body"], confirm = s["ppl_delete_confirm"],
             onDismiss = { confirmDelete = null }, onConfirm = { confirmDelete = null; actions.deleteCategory(cat.id) },
         )
+    }
+}
+
+@Composable
+private fun HandoffChip(open: () -> Unit) {
+    val s = LocalPplStrings.current
+    val c = LocalPplColors.current
+    Row(
+        Modifier.height(40.dp).clip(PplShapeTokens.Chip).background(c.glass).border(1.dp, c.line, PplShapeTokens.Chip)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = open).padding(start = 12.dp, end = 14.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(PplIcons.Globe, null, tint = c.sageInk, modifier = Modifier.size(18.dp))
+        Text(s["ppl_nav_handoff"], color = c.textMuted, fontSize = 14.sp, maxLines = 1)
     }
 }
 

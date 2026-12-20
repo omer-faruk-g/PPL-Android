@@ -46,6 +46,7 @@ fun PplHomeRoute(
     openModSearch: () -> Unit = {},
     openSkinEditor: () -> Unit = {},
     openMusic: () -> Unit = {},
+    openHandoff: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val ctl = remember { PplHomeController.get(context) }
@@ -65,7 +66,7 @@ fun PplHomeRoute(
             if (!onboarded) {
                 Welcome(context, ctl, prefs, dark) { onboarded = true }
             } else {
-                Home(ctl, strings, onLaunchGame, openAccounts, openVersionSettings, openCatalog, openModSearch, openSkinEditor, openMusic)
+                Home(ctl, strings, onLaunchGame, openAccounts, openVersionSettings, openCatalog, openModSearch, openSkinEditor, openMusic, openHandoff)
             }
         }
     }
@@ -82,6 +83,7 @@ private fun Home(
     toModSearch: () -> Unit,
     toSkinEditor: () -> Unit,
     toMusic: () -> Unit,
+    toHandoff: () -> Unit,
 ) {
     val st by ctl.state.collectAsStateWithLifecycle()
     val accCtx = LocalContext.current
@@ -112,6 +114,10 @@ private fun Home(
         override fun openAccounts() = toAccounts()
         override fun openSkinEditor() = toSkinEditor()
         override fun openMusic() = toMusic()
+        override fun openHandoff() {  // 7.4: Dünya Devri seçili kategorinin dünyalarıyla açılır
+            sel?.let { ctl.select(it.id) }
+            toHandoff()
+        }
         override fun musicToggle() = music.toggle()
         override fun musicNext() { music.next() }
         override fun openVersionSettings() { ctl.versionOf(sel)?.let(toVersionSettings) }
