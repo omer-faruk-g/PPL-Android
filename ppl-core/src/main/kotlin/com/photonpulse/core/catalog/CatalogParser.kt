@@ -34,6 +34,12 @@ object CatalogParser {
         return e.asJsonObject
     }
 
+    // v7.4: en çok 40 satır; anahtarı uygulama kendisi yeniden üretir (masaüstü catalog.cpp ile aynı süzgeç).
+    private fun fps(a: JsonArray): List<CatalogFps> = a.asSequence().filter { it.isJsonObject }.map { it.asJsonObject }.map { f ->
+        val gpu = CatalogRules.oneLine(f.str("gpu"), 48)
+        CatalogFps(gpu, CatalogFpsEstimate.gpuKey(gpu), f.num("avg", 0.0), f.num("low1", 0.0), f.num("n", 0.0).toInt())
+    }.filter { it.key.length >= 3 && it.avg > 0 && it.avg <= 5000 && it.low1 >= 0 && it.n > 0 }.take(40).toList()
+
     private fun bench(o: JsonObject?) = CatalogBench(o.num("avgFps", 0.0), o.num("low1Fps", 0.0), CatalogRules.oneLine(o.str("gpu"), 48))
 
     fun parseIndex(body: String): CatalogIndex {
@@ -59,6 +65,7 @@ object CatalogParser {
                 updated = CatalogRules.oneLine(e.str("updated"), 32),
                 bench = bench(e.obj("bench")),
                 broken = e.str("status", "ok") != "ok",
+                fps = fps(e.arr("fps")),
             )
             // Bozuk ya da tanımsız kayıt atlanır, liste yine gösterilir.
             val ok = CatalogRules.validId(c.id) && CatalogRules.validName(c.name) && CatalogRules.validTag(c.tag) &&

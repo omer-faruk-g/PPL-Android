@@ -56,6 +56,9 @@ data class CatalogItemUi(
     val broken: Boolean,
     /** Bu paketin kurulu olduğu kategori adı (varsa). */
     val installedAs: String = "",
+    /** v7.4 "Senin GPU'nda": 0 = veri yok. myFpsEstimated: aynı kart ölçülmedi, başka kartlardan oranla tahmin. */
+    val myFps: Int = 0,
+    val myFpsEstimated: Boolean = false,
 )
 
 sealed interface InstallUi {
@@ -156,6 +159,10 @@ private fun PackCard(item: CatalogItemUi, preparing: Boolean, enabled: Boolean, 
             Tag("MC ${item.mc}")
             Tag(s.fmt("ppl_catalog_mods", item.mods))
             if (item.avgFps > 0) Tag(s.fmt("ppl_catalog_fps", item.avgFps.toInt()))
+        }
+        if (item.myFps > 0) {
+            Spacer(Modifier.height(8.dp))
+            IconTextRow(PplIcons.Chip, s.fmt(if (item.myFpsEstimated) "ppl_catalog_my_fps_est" else "ppl_catalog_my_fps", item.myFps), tint = c.sageInk)
         }
         Spacer(Modifier.height(10.dp))
         when {

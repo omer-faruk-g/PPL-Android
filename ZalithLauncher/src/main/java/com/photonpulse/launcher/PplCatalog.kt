@@ -10,6 +10,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.photonpulse.core.catalog.CatalogClient
 import com.photonpulse.core.catalog.CatalogEntry
+import com.photonpulse.core.catalog.CatalogFpsEstimate
+import com.photonpulse.core.catalog.FpsEstimate
 import com.photonpulse.core.catalog.CatalogFilter
 import com.photonpulse.core.catalog.CatalogIndex
 import com.photonpulse.core.catalog.CatalogInstaller
@@ -82,12 +84,15 @@ class PplCatalogController private constructor(private val app: Context) {
         val list = CatalogClient.filter(idx, CatalogFilter(query = u.query, tag = if (tags == null) u.tag else "", sort = 0))
             .filter { tags == null || it.tag in tags }
         val installed = home.state.value.store.categories.filter { it.catalogId.isNotEmpty() }.associate { it.catalogId to it.name }
-        _ui.update { it.copy(items = list.map { e -> e.toUi(installed[e.id].orEmpty()) }) }
+        // v7.4 "Senin GPU'nda kaç FPS?": cihaz satırının ilk parçası GPU adıdır ("Adreno (TM) 830 · Vulkan 1.3 · 8 GB").
+        val myKey = CatalogFpsEstimate.gpuKey(PplPrefs(app).deviceLine.substringBefore(" · "))
+        _ui.update { it.copy(items = list.map { e -> e.toUi(installed[e.id].orEmpty(), CatalogFpsEstimate.estimate(idx, e, myKey)) }) }
     }
 
-    private fun CatalogEntry.toUi(installedAs: String) = CatalogItemUi(
+    private fun CatalogEntry.toUi(installedAs: String, est: FpsEstimate?) = CatalogItemUi(
         id = id, name = name, author = author, tag = tag, mc = mc, mods = mods, updated = updated,
         avgFps = bench.avgFps, mobileFriendly = mobileFriendly, broken = broken, installedAs = installedAs,
+        myFps = est?.avg?.toInt() ?: 0, myFpsEstimated = est?.kind == "scaled",
     )
 
     /** Kur'a basıldı: manifest indirilip doğrulanır, sonra onay penceresi açılır. */

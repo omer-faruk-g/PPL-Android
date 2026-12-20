@@ -100,6 +100,8 @@
     <string name="ppl_catalog_by">by %1$s</string>
     <string name="ppl_catalog_mods">%1$d mods</string>
     <string name="ppl_catalog_fps">%1$d FPS (author)</string>
+    <string name="ppl_catalog_my_fps">~%1$d FPS on your GPU</string>
+    <string name="ppl_catalog_my_fps_est">~%1$d FPS on your GPU (estimate)</string>
     <string name="ppl_catalog_mobile_badge">For mobile</string>
     <string name="ppl_catalog_untested">Not tested on Android yet. Shader mods may not work.</string>
     <string name="ppl_catalog_verified">Made for phones and low-end devices</string>

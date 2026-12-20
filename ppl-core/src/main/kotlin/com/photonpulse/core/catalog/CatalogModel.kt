@@ -34,9 +34,14 @@ data class CatalogEntry(
     val updated: String,
     val bench: CatalogBench = CatalogBench(),
     val broken: Boolean = false,
+    /** v7.4 topluluk ölçümleri: ekran kartı başına medyan (PPL-Catalog fps/<paket>.json'dan bot üretir). */
+    val fps: List<CatalogFps> = emptyList(),
 ) {
     val mobileFriendly: Boolean get() = tag in CatalogLimits.MOBILE_TAGS
 }
+
+/** key: CatalogFpsEstimate.gpuKey(gpu). n: ölçüm sayısı. */
+data class CatalogFps(val gpu: String, val key: String, val avg: Double, val low1: Double, val n: Int)
 
 data class CatalogIndex(val updated: String, val packs: List<CatalogEntry>)
 

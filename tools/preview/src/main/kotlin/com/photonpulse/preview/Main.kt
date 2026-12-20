@@ -73,10 +73,10 @@ private val cats = listOf(
 )
 
 private val catalogItems = listOf(
-    CatalogItemUi("mobil-hafif-gamer42", "Mobil Hafif", "gamer42", "mobile", "1.21.8", 9, "2026-12-12", 96.0, true, false),
+    CatalogItemUi("mobil-hafif-gamer42", "Mobil Hafif", "gamer42", "mobile", "1.21.8", 9, "2026-12-12", 96.0, true, false, myFps = 88),
     CatalogItemUi("ppl-test-paketi-omer-faruk-g", "PPL Test Paketi", "omer-faruk-g", "lowend", "1.21.8", 1, "2026-12-12", 0.0, true, false,
         installedAs = "PPL Test Paketi"),
-    CatalogItemUi("pvp-boost-gamer42", "PvP Boost", "gamer42", "pvp", "1.21.8", 14, "2026-12-11", 412.0, false, false),
+    CatalogItemUi("pvp-boost-gamer42", "PvP Boost", "gamer42", "pvp", "1.21.8", 14, "2026-12-11", 412.0, false, false, myFps = 131, myFpsEstimated = true),
     CatalogItemUi("smp-klasik-deniz", "SMP Klasik", "deniz", "smp", "1.21.11", 31, "2026-12-01", 0.0, false, true),
 )
 
