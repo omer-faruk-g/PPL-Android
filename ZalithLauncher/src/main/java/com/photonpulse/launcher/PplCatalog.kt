@@ -89,7 +89,7 @@ class PplCatalogController private constructor(private val app: Context) {
         _ui.update { it.copy(items = list.map { e -> e.toUi(installed[e.id].orEmpty(), CatalogFpsEstimate.estimate(idx, e, myKey)) }) }
     }
 
-    private fun CatalogEntry.toUi(installedAs: String, est: FpsEstimate?) = CatalogItemUi(
+    private fun CatalogEntry.toUi(installedAs: String, est: FpsEstimate? = null) = CatalogItemUi(
         id = id, name = name, author = author, tag = tag, mc = mc, mods = mods, updated = updated,
         avgFps = bench.avgFps, mobileFriendly = mobileFriendly, broken = broken, installedAs = installedAs,
         myFps = est?.avg?.toInt() ?: 0, myFpsEstimated = est?.kind == "scaled",
