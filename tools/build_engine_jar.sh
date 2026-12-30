@@ -7,8 +7,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PPL_REPO="${PPL_REPO:-https://github.com/omer-faruk-g/Photon-Pulse-Launcher.git}"
-# Ana depoda HybridEngine 7.6.0 (Uzak Ufuk çıkış çökmesi düzeltmesi dahil) + PPL Bench olan commit. Engine.VERSION ile birlikte güncelle.
-PPL_REF_DEFAULT="962a505f87046951c6b804dbcd5c4132f50883dd"
+# Ana deponun v8-test dalındaki HybridEngine 8.0.0 test kaynağı. Engine.VERSION ile birlikte güncelle.
+PPL_REF_DEFAULT="bb9b52f6d16679f6d4ce29e137c43de997862509"
 PPL_REF="${PPL_REF:-$PPL_REF_DEFAULT}"
 WORK="${PPL_WORK:-$ROOT/third_party/ppl-main}"
 VERSION="$(sed -n 's/.*const val VERSION = "\(.*\)".*/\1/p' "$ROOT/ppl-core/src/main/kotlin/com/photonpulse/core/engine/Engine.kt")"

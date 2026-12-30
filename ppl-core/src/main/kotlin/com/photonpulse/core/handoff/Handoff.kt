@@ -1,5 +1,6 @@
 package com.photonpulse.core.handoff
 
+import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.photonpulse.core.Security
 import java.io.BufferedInputStream
@@ -12,12 +13,17 @@ import java.net.URLDecoder
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
+import java.security.SecureRandom
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
 
 /**
  * v7.7 Dünya Devri (masaüstü `launcher/src/handoff.cpp` ile aynı protokol, docs/dunya-devri.md): PC ekranındaki QR'ı
  * okuyan telefon doğrudan PC'deki PPL'e bağlanır. Bulut yok.
  *   send    (PC -> telefon): telefon zip'i indirir, SHA-256'yı doğrular.
  *   receive (telefon -> PC): telefon dünyayı yükler (PUT), PC doğrular ve içe aktarır.
+ * Güvenlik (pplhandoff/2): QR'daki kod ağa hiç yazılmaz; istek ve yanıtlar kodla HMAC-SHA256 imzalanır ([HandoffAuth]).
+ * İmzasız ya da imzası tutmayan yanıt kabul edilmez, yani araya giren biri dünyayı değiştiremez.
  * Android'in düz HTTP yasağı (cleartext) HttpURLConnection/OkHttp içindir; burada yalnızca yerel ağ adresine çıplak
  * soketle konuşulur (adres QR'da, yalnız özel IPv4 kabul edilir).
  */
@@ -28,11 +34,32 @@ data class HandoffOffer(
     val token: String,
     val version: String = "",
     val name: String = "",
+    /** QR'daki "s". s yoksa 1: PC 7.7-7.8.0 (kodu açık isteyen eski sürüm), bağlanılmaz. Elle girişte bilinmez, 2 varsayılır. */
+    val proto: Int = 2,
 )
 
 data class HandoffInfo(val mode: String, val name: String, val version: String, val bytes: Long, val sha256: String)
 
 class HandoffException(message: String) : Exception(message)
+
+/** pplhandoff/2 imzaları; masaüstündeki handoff_req_auth / handoff_res_auth ile aynı metin. */
+object HandoffAuth {
+    private fun hmac(token: String, msg: String): String {
+        val m = Mac.getInstance("HmacSHA256")
+        m.init(SecretKeySpec(token.toByteArray(StandardCharsets.UTF_8), "HmacSHA256"))
+        return m.doFinal(msg.toByteArray(StandardCharsets.UTF_8)).joinToString("") { "%02x".format(it) }
+    }
+
+    fun request(token: String, method: String, path: String, nonce: String, bodySha: String = "", len: Long = 0) =
+        hmac(token, "ppl2|req|$method|$path|$nonce|$bodySha|$len")
+
+    fun response(token: String, code: Int, path: String, nonce: String, bodySha: String) =
+        hmac(token, "ppl2|res|$code|$path|$nonce|$bodySha")
+
+    fun nonce(): String = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+
+    fun same(a: String, b: String) = MessageDigest.isEqual(a.toByteArray(StandardCharsets.UTF_8), b.toByteArray(StandardCharsets.UTF_8))
+}
 
 object HandoffUrl {
     const val ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -68,12 +95,13 @@ object HandoffUrl {
         val name = q["n"] ?: ""
         val version = q["v"] ?: ""
         if (name.length > 128 || version.length > 32) return null
-        return HandoffOffer(mode, host, port, token, version, name)
+        return HandoffOffer(mode, host, port, token, version, name, if (q["s"] == "2") 2 else 1)
     }
 
     fun build(o: HandoffOffer): String {
         fun enc(s: String) = URLEncoder.encode(s, StandardCharsets.UTF_8).replace("+", "%20")
         var u = "${PREFIX}m=${o.mode}&h=${o.host}&p=${o.port}&t=${o.token}"
+        if (o.proto >= 2) u += "&s=${o.proto}"
         if (o.version.isNotEmpty()) u += "&v=" + enc(o.version)
         if (o.name.isNotEmpty()) u += "&n=" + enc(o.name)
         return u
@@ -100,18 +128,45 @@ object HandoffClient {
 
     private fun open(o: HandoffOffer): Socket {
         if (!HandoffUrl.isPrivateIpv4(o.host)) throw HandoffException("yerel ağ adresi değil")
+        if (o.proto < 2) throw HandoffException("PC'deki PPL eski sürüm, bilgisayarda güncelleyip yeniden dene")
         val s = Socket()
         s.connect(InetSocketAddress(o.host, o.port), CONNECT_MS)
         s.soTimeout = READ_MS
         return s
     }
 
-    private fun writeHead(out: OutputStream, method: String, path: String, o: HandoffOffer, extra: List<String>) {
-        val sb = StringBuilder("$method $path HTTP/1.1\r\nHost: ${o.host}:${o.port}\r\nConnection: close\r\nX-PPL-Token: ${o.token}\r\n")
-        for (h in extra) sb.append(h).append("\r\n")
+    /** İmzalı istek başlığını yazar; yanıt imzası için kullanılan sayıyı (nonce) döndürür. */
+    private fun writeHead(out: OutputStream, method: String, path: String, o: HandoffOffer, sha: String = "", len: Long = 0): String {
+        val nonce = HandoffAuth.nonce()
+        val sb = StringBuilder("$method $path HTTP/1.1\r\nHost: ${o.host}:${o.port}\r\nConnection: close\r\n")
+        sb.append("X-PPL-Nonce: $nonce\r\nX-PPL-Auth: ${HandoffAuth.request(o.token, method, path, nonce, sha, len)}\r\n")
+        if (len > 0) sb.append("Content-Length: $len\r\nX-PPL-Sha256: $sha\r\nContent-Type: application/zip\r\n")
         sb.append("\r\n")
         out.write(sb.toString().toByteArray(StandardCharsets.UTF_8))
+        return nonce
     }
+
+    private fun signed(o: HandoffOffer, r: Resp, path: String, nonce: String, bodySha: String) =
+        HandoffAuth.same(r.headers["x-ppl-auth"]?.lowercase() ?: "", HandoffAuth.response(o.token, r.status, path, nonce, bodySha))
+
+    /** JSON yanıtını okur; 200 değilse ya da imza tutmuyorsa hata verir. */
+    private fun readJson(o: HandoffOffer, r: Resp, path: String, nonce: String): JsonObject {
+        val body = readBytes(r)
+        val ok = signed(o, r, path, nonce, hex(MessageDigest.getInstance("SHA-256").digest(body)))
+        val j = if (ok) runCatching { JsonParser.parseString(String(body, StandardCharsets.UTF_8)).asJsonObject }.getOrNull() else null
+        if (r.status == 200 && j != null) return j
+        throw error(r.status, ok, j?.get("error")?.asString)
+    }
+
+    private fun error(status: Int, signed: Boolean, msg: String?) = HandoffException(
+        when {
+            status == 403 -> "kod yanlış, süresi dolmuş ya da PC'deki PPL eski sürüm"
+            !signed -> "yanıt PC'den gelmiyor olabilir (imza tutmadı, durum $status), devir durduruldu"
+            else -> "PC yanıtı $status" + (msg?.let { ": $it" } ?: "")
+        }
+    )
+
+    private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
 
     private fun readResp(input: InputStream): Resp {
         val head = StringBuilder()
@@ -135,27 +190,15 @@ object HandoffClient {
         return Resp(status, headers, input, len)
     }
 
-    private fun readText(r: Resp, max: Int = 65536): String {
+    private fun readBytes(r: Resp, max: Int = 65536): ByteArray {
         if (r.length > max) throw HandoffException("yanıt çok büyük")
-        val buf = if (r.length >= 0) r.body.readNBytes(r.length.toInt()) else r.body.readNBytes(max)
-        return String(buf, StandardCharsets.UTF_8)
-    }
-
-    private fun error(r: Resp): HandoffException {
-        val msg = runCatching { JsonParser.parseString(readText(r)).asJsonObject.get("error")?.asString }.getOrNull()
-        return HandoffException(
-            when (r.status) {
-                403 -> "kod yanlış ya da süresi dolmuş"
-                else -> "PC yanıtı ${r.status}" + (msg?.let { ": $it" } ?: "")
-            }
-        )
+        return if (r.length >= 0) r.body.readNBytes(r.length.toInt()) else r.body.readNBytes(max)
     }
 
     fun info(o: HandoffOffer): HandoffInfo = open(o).use { s ->
-        writeHead(s.getOutputStream(), "GET", "/ppl/devir/info", o, emptyList())
-        val r = readResp(BufferedInputStream(s.getInputStream()))
-        if (r.status != 200) throw error(r)
-        val j = JsonParser.parseString(readText(r)).asJsonObject
+        val path = "/ppl/devir/info"
+        val nonce = writeHead(s.getOutputStream(), "GET", path, o)
+        val j = readJson(o, readResp(BufferedInputStream(s.getInputStream())), path, nonce)
         HandoffInfo(
             j.get("mode")?.asString ?: "", j.get("name")?.asString ?: "", j.get("version")?.asString ?: "",
             j.get("bytes")?.asLong ?: 0, j.get("sha256")?.asString ?: "",
@@ -165,10 +208,12 @@ object HandoffClient {
     /** PC -> telefon: zip'i dest'e indirir, SHA-256'yı doğrular (tutmazsa dosya silinir). */
     fun download(o: HandoffOffer, dest: File, progress: (Long, Long) -> Unit = { _, _ -> }, cancelled: () -> Boolean = { false }) {
         open(o).use { s ->
-            writeHead(s.getOutputStream(), "GET", "/ppl/devir/world.zip", o, emptyList())
+            val path = "/ppl/devir/world.zip"
+            val nonce = writeHead(s.getOutputStream(), "GET", path, o)
             val r = readResp(BufferedInputStream(s.getInputStream(), 1 shl 16))
-            if (r.status != 200) throw error(r)
+            if (r.status != 200) readJson(o, r, path, nonce)
             val want = r.headers["x-ppl-sha256"]?.lowercase() ?: throw HandoffException("özet yok")
+            if (r.status != 200 || !signed(o, r, path, nonce, want)) throw error(r.status, false, null)
             if (r.length <= 0 || r.length > MAX_BYTES) throw HandoffException("boyut geçersiz")
             val md = MessageDigest.getInstance("SHA-256")
             var got = 0L
@@ -185,8 +230,7 @@ object HandoffClient {
                     progress(got, r.length)
                 }
             }
-            val hex = md.digest().joinToString("") { "%02x".format(it) }
-            if (got != r.length || hex != want) {
+            if (got != r.length || hex(md.digest()) != want) {
                 dest.delete()
                 throw HandoffException("aktarım eksik ya da bozuk geldi, yeniden dene")
             }
@@ -200,7 +244,8 @@ object HandoffClient {
         val sha = sha256(zip)
         return open(o).use { s ->
             val out = s.getOutputStream().buffered(1 shl 16)
-            writeHead(out, "PUT", "/ppl/devir/world.zip", o, listOf("Content-Length: $total", "X-PPL-Sha256: $sha", "Content-Type: application/zip"))
+            val path = "/ppl/devir/world.zip"
+            val nonce = writeHead(out, "PUT", path, o, sha, total)
             var sent = 0L
             zip.inputStream().use { inp ->
                 val buf = ByteArray(1 shl 16)
@@ -215,9 +260,7 @@ object HandoffClient {
             }
             out.flush()
             s.soTimeout = 10 * 60_000  // PC büyük dünyayı açarken bekler
-            val r = readResp(BufferedInputStream(s.getInputStream()))
-            if (r.status != 200) throw error(r)
-            JsonParser.parseString(readText(r)).asJsonObject.get("folder")?.asString ?: ""
+            readJson(o, readResp(BufferedInputStream(s.getInputStream())), path, nonce).get("folder")?.asString ?: ""
         }
     }
 
@@ -231,7 +274,7 @@ object HandoffClient {
                 md.update(b, 0, n)
             }
         }
-        return md.digest().joinToString("") { "%02x".format(it) }
+        return hex(md.digest())
     }
 
     /** Dünya klasör adı güvenli mi (zip kökü, saves altına açılacak). */

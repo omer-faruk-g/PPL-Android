@@ -1,5 +1,6 @@
 package com.photonpulse.core
 
+import com.photonpulse.core.handoff.HandoffAuth
 import com.photonpulse.core.handoff.HandoffClient
 import com.photonpulse.core.handoff.HandoffException
 import com.photonpulse.core.handoff.HandoffOffer
@@ -33,11 +34,15 @@ class HandoffTest {
     }
 
     @Test fun qrParsesLikeDesktop() {
-        val url = "ppl://devir?m=send&h=192.168.1.5&p=47123&t=$token&v=1.21.7&n=Benim%20D%C3%BCnyam%20%26%20co"
+        val url = "ppl://devir?m=send&h=192.168.1.5&p=47123&t=$token&s=2&v=1.21.7&n=Benim%20D%C3%BCnyam%20%26%20co"
         val o = HandoffUrl.parse(url)!!
         assertEquals("send", o.mode); assertEquals("192.168.1.5", o.host); assertEquals(47123, o.port)
         assertEquals("Benim Dünyam & co", o.name); assertEquals("1.21.7", o.version)
         assertEquals(o, HandoffUrl.parse(HandoffUrl.build(o)))
+        // s yok: eski PC. Kod gönderilmeden, anlaşılır hatayla durulur.
+        val old = HandoffUrl.parse("ppl://devir?m=send&h=127.0.0.1&p=47123&t=$token")!!
+        assertEquals(1, old.proto)
+        try { HandoffClient.info(old); fail() } catch (e: HandoffException) { assertTrue(e.message!!.contains("eski")) }
         assertNull(HandoffUrl.parse("ppl://devir?m=send&h=8.8.8.8&p=47123&t=$token"))  // internet adresi
         assertNull(HandoffUrl.parse("ppl://devir?m=send&h=192.168.1.5&p=80&t=$token"))
         assertNull(HandoffUrl.parse("ppl://devir?m=hack&h=192.168.1.5&p=47123&t=$token"))
@@ -48,6 +53,15 @@ class HandoffTest {
         val m = HandoffUrl.manual("receive", " 192.168.0.10:50000 ", "abcd-efgh-jklm npqr-stuv-wxyz-23")
         assertEquals(HandoffOffer("receive", "192.168.0.10", 50000, token), m)
         assertNull(HandoffUrl.manual("send", "evil.com:50000", token))
+    }
+
+    /** Masaüstü handoff_test ile ortak vektörler. */
+    @Test fun signaturesMatchDesktop() {
+        val n = "0".repeat(31) + "1"
+        assertEquals("1c69aac10c9a991fc63a4bf1254709cf30a45d0266a21ff0f50e96ff8a3a10e3",
+            HandoffAuth.request(token, "PUT", "/ppl/devir/world.zip", n, "a".repeat(64), 123))
+        assertEquals("94833a31708083ea22052b247d96fa21d278854351a4675efedd6be054b40999",
+            HandoffAuth.response(token, 200, "/ppl/devir/info", n, "b".repeat(64)))
     }
 
     @Test fun zipRoundTripAndImportReplacesWithBackup() {
@@ -96,22 +110,35 @@ class HandoffTest {
         val zip = File(root, "w.zip"); WorldZip.zip(File(root, "W"), zip)
         val sha = HandoffClient.sha256(zip)
         var uploaded: ByteArray? = null
+        var tamper = false          // araya giren: imzayı bozmadan içeriği değiştirir
+        var tokenSeen = false       // kod ağa yazılmamalı
+        fun shaOf(b: ByteArray) = HandoffClient.sha256(File(root, "tmp.bin").apply { writeBytes(b) })
         val srv = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         srv.createContext("/ppl/devir/") { ex ->
-            if (ex.requestHeaders.getFirst("X-PPL-Token") != token) { ex.sendResponseHeaders(403, -1); ex.close(); return@createContext }
+            val h = ex.requestHeaders
+            if (h.values.flatten().any { token in it } || token in ex.requestURI.toString()) tokenSeen = true
+            val nonce = h.getFirst("X-PPL-Nonce") ?: ""
+            val path = ex.requestURI.path
+            val want = HandoffAuth.request(token, ex.requestMethod, path, nonce, h.getFirst("X-PPL-Sha256") ?: "", h.getFirst("Content-Length")?.toLong() ?: 0)
+            if (h.getFirst("X-PPL-Auth") != want) { ex.sendResponseHeaders(403, -1); ex.close(); return@createContext }
+            fun json(code: Int, text: String) {
+                val b = text.toByteArray()
+                ex.responseHeaders.add("X-PPL-Auth", HandoffAuth.response(token, code, path, nonce, shaOf(b)))
+                val sent = if (tamper) text.replace("\"W\"", "\"X\"").toByteArray() else b
+                ex.sendResponseHeaders(code, sent.size.toLong()); ex.responseBody.use { it.write(sent) }
+            }
             when (ex.requestURI.path) {
                 "/ppl/devir/info" -> {
-                    val b = """{"ok":true,"proto":1,"mode":"send","name":"W","version":"1.21.7","bytes":${zip.length()},"sha256":"$sha"}""".toByteArray()
-                    ex.sendResponseHeaders(200, b.size.toLong()); ex.responseBody.use { it.write(b) }
+                    json(200, """{"ok":true,"proto":2,"mode":"send","name":"W","version":"1.21.7","bytes":${zip.length()},"sha256":"$sha"}""")
                 }
                 "/ppl/devir/world.zip" -> if (ex.requestMethod == "GET") {
-                    ex.responseHeaders.add("X-PPL-Sha256", if (ex.requestURI.query == "bozuk") "0".repeat(64) else sha)
+                    ex.responseHeaders.add("X-PPL-Sha256", if (tamper) "0".repeat(64) else sha)
+                    ex.responseHeaders.add("X-PPL-Auth", HandoffAuth.response(token, 200, path, nonce, sha))
                     ex.sendResponseHeaders(200, zip.length()); ex.responseBody.use { o -> zip.inputStream().use { it.copyTo(o) } }
                 } else {
                     uploaded = ex.requestBody.readBytes()
-                    val ok = HandoffClient.sha256(File(root, "up").apply { writeBytes(uploaded!!) }) == ex.requestHeaders.getFirst("X-PPL-Sha256")
-                    val b = (if (ok) """{"ok":true,"folder":"W"}""" else """{"ok":false,"error":"ozet"}""").toByteArray()
-                    ex.sendResponseHeaders(if (ok) 200 else 400, b.size.toLong()); ex.responseBody.use { it.write(b) }
+                    if (shaOf(uploaded!!) == h.getFirst("X-PPL-Sha256")) json(200, """{"ok":true,"folder":"W"}""")
+                    else json(400, """{"ok":false,"error":"ozet"}""")
                 }
                 else -> { ex.sendResponseHeaders(404, -1); ex.close() }
             }
@@ -128,6 +155,11 @@ class HandoffTest {
             try { HandoffClient.info(o.copy(token = "ZZZZZZZZZZZZZZZZZZZZZZZZZZ")); fail() } catch (e: HandoffException) { assertTrue(e.message!!.contains("kod")) }
             assertEquals("W", HandoffClient.upload(o.copy(mode = "receive"), zip))
             assertEquals(zip.length().toInt(), uploaded!!.size)
+            assertFalse("kod aga yazilmamali", tokenSeen)
+            tamper = true
+            for (f in listOf<() -> Unit>({ HandoffClient.info(o) }, { HandoffClient.download(o, dest) }, { HandoffClient.upload(o, zip) })) {
+                try { f(); fail("degistirilmis yanit kabul edildi") } catch (e: HandoffException) { assertTrue(e.message!!.contains("imza")) }
+            }
         } finally {
             srv.stop(0)
             root.deleteRecursively()
